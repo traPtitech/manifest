@@ -47,7 +47,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Generate Token
-        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         id: generate-token
         with:
           app-id: "${{ secrets.RENOVATE_APP_ID }}"
@@ -81,11 +81,11 @@ jobs:
           sudo chown -R 12021:0 /tmp/renovate/
 
       - name: Renovate
-        uses: renovatebot/github-action@1c0cf989c02653fba0efe7ca5772338860ca71dc # v46.3.12
+        uses: renovatebot/github-action@acdd6bda8b035c99ce59d5675816af2aa65a1774 # v46.3.14
         with:
           renovate-image: "ghcr.io/renovatebot/renovate"
           # renovate:general datasource=github-releases depName=renovatebot/renovate
-          renovate-version: "44.202.0"
+          renovate-version: "44.257.7"
           configurationFile: "${{ env.RENOVATE_CONFIG_FILE }}"
           token: "${{ steps.generate-token.outputs.token }}"
         env:

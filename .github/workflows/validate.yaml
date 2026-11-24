@@ -5,42 +5,78 @@ on:
 
 jobs:
   validate:
+    # Renovate ブランチ以外の PR で実行
+    if: github.event_name == 'pull_request' && !startsWith(github.head_ref, 'renovate/')
     permissions:
       contents: read
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      # Simpler alternative: https://stackoverflow.com/a/73596568
-      # - name: Setup to skip ksops decryption
-      #   run: sudo ln -s /bin/true /usr/local/bin/ksops
-      - name: Prepare ksops-dry-run
-        run: |
-          curl -LOf https://github.com/motoki317/ksops-dry-run/releases/download/v0.3.1/ksops-dry-run-linux-amd64.tar.gz
-          tar -zxvf ksops-dry-run-linux-amd64.tar.gz ksops-dry-run
-          sudo install ksops-dry-run /usr/local/bin/ksops
-          rm ksops-dry-run-linux-amd64.tar.gz
+      - uses: jdx/mise-action@f5be966e4a917d54244728e6a5fdcd1d93a35e6c # v5
 
       - name: Cache CRDs
         id: crd
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .crd
-          key: crd-${{ hashFiles('.scripts/setup-crd.sh') }}
+          key: crd-${{ hashFiles('.mise/tasks/setup-crd.sh') }}
       - name: Prepare CRDs
         if: steps.crd.outputs.cache-hit != 'true'
-        run: .scripts/setup-crd.sh
-
-      - name: Install kubeconform
         run: |
-          # renovate:github-url
-          wget https://github.com/yannh/kubeconform/releases/download/v0.8.0/kubeconform-linux-amd64.tar.gz
-          tar -zxvf kubeconform-linux-amd64.tar.gz kubeconform
-          sudo install kubeconform /usr/local/bin && rm kubeconform kubeconform-linux-amd64.tar.gz
+          uv sync --locked
+          mise run setup-crd
 
       - name: Build and validate
         run: |
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/built"
           for DIR in ./*/; do
             echo "Validating $DIR"
-            .scripts/build.sh "$DIR" | .scripts/check.sh
+            mise run dry-run build "$DIR" | tee "$RUNNER_TEMP/built/$(basename "$DIR").yaml" | mise run check
           done
+
+      # ルートはディレクトリをまたいで決まるので、すべてのディレクトリのビルド結果をまとめて検査する
+      - name: Check forward auth callback routes
+        run: mise run check-forward-auth "$RUNNER_TEMP"/built/*.yaml
+
+  approve:
+    # Renovate の PR 作成・更新時に実行
+    if: >-
+      (github.event_name == 'pull_request' &&
+       github.event.pull_request.user.login == 'trap-renovate[bot]' &&
+       github.event.pull_request.head.repo.full_name == github.repository &&
+       startsWith(github.head_ref, 'renovate/'))
+    permissions:
+      contents: read
+      pull-requests: write
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - name: Check release age
+        id: release-age
+        run: |
+          # minimumReleaseAge を満たしていなかったら停止
+          # Renovate Dashboard から作成された PR が minimumReleaseAge を満たしていなかった場合をカバーする
+          stability=$(gh api "repos/$GH_REPO/commits/$HEAD_SHA/statuses?per_page=100" \
+            --jq '[.[] | select(.context == "renovate/stability-days" and .creator.login == "trap-renovate[bot]")] | first | .state // "absent"')
+          echo "Release age check is $stability."
+          echo "state=$stability" >> "$GITHUB_OUTPUT"
+
+      - name: Approve eligible pull request
+        if: steps.release-age.outputs.state == 'success' || steps.release-age.outputs.state == 'absent'
+        run: |
+          # Renovate が作成し、自動マージを有効にした PR を承認
+          gh api "repos/$GH_REPO/commits/$HEAD_SHA/pulls?per_page=100" | \
+            jq -r --arg sha "$HEAD_SHA" --arg repo "$GH_REPO" \
+              '.[] | select(.state == "open" and .user.login == "trap-renovate[bot]" and
+                .head.sha == $sha and .head.repo.full_name == $repo and
+                (.head.ref | startswith("renovate/")) and
+                .auto_merge.enabled_by.login == "trap-renovate[bot]") | .number' | \
+            while read -r number; do
+              gh api --method POST "repos/$GH_REPO/pulls/$number/reviews" \
+                -f event=APPROVE -f commit_id="$HEAD_SHA"
+            done
