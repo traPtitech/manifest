@@ -134,7 +134,7 @@ builder:
 
   buildpack:
     # renovate:image-full
-    image: "paketobuildpacks/builder-jammy-full:0.3.721"
+    image: "paketobuildpacks/builder-jammy-full:0.3.722"
     resources:
       requests:
         cpu: 10m
