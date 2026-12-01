@@ -99,8 +99,8 @@ templates:
 
       set -eu
 
-      if [ "$#" -lt 4 ] || [ "$#" -gt 5 ]; then
-        echo "Usage: $0 REPO_OWNER REPO_NAME WORKFLOW_ID REF [VERSION]"
+      if [ "$#" -ne 4 ]; then
+        echo "Usage: $0 REPO_OWNER REPO_NAME WORKFLOW_ID REF"
         exit 1
       fi
 
@@ -108,21 +108,6 @@ templates:
       REPO_NAME=$2
       WORKFLOW_ID=$3
       REF=$4
-      PAYLOAD=$(printf '{"ref":"%s"}' "$REF")
-      if [ "$#" -eq 5 ]; then
-        VERSION=$5
-        case "$VERSION" in
-          ''|*[!0-9.-]*)
-            echo "Enter a release version in X.Y.Z-N format."
-            exit 1
-            ;;
-        esac
-        if ! printf '%s\n' "$VERSION" | grep -Eq '^(0|[1-9][0-9]{0,14})\.(0|[1-9][0-9]{0,14})\.(0|[1-9][0-9]{0,14})-[1-9][0-9]{0,14}$'; then
-          echo "Enter a release version in X.Y.Z-N format, with at most 15 digits per component."
-          exit 1
-        fi
-        PAYLOAD=$(printf '{"ref":"%s","inputs":{"version":"%s"}}' "$REF" "$VERSION")
-      fi
 
       curl -LfSs \
         -X POST \
@@ -130,7 +115,7 @@ templates:
         -H "Authorization: Bearer $GITHUB_PAT"\
         -H "X-GitHub-Api-Version: 2022-11-28" \
         https://api.github.com/repos/"$REPO_OWNER"/"$REPO_NAME"/actions/workflows/"$WORKFLOW_ID"/dispatches \
-        -d "$PAYLOAD"
+        -d "{\"ref\":\"$REF\"}"
 
       echo "Dispatched successfully!"
 
@@ -207,16 +192,39 @@ templates:
 
       set -eu
 
-      if [ $# -ne 2 ]; then
+      usage() {
         echo "Usage: $0 REPO_URL [patch|minor]"
+        echo "       $0 REPO_URL --tag TAG"
         exit 1
-      fi
+      }
+
+      case "$#" in
+        2)
+          case "$2" in
+            patch|minor) ;;
+            *) usage ;;
+          esac
+          ;;
+        3)
+          [ "$2" = "--tag" ] || usage
+          ;;
+        *) usage ;;
+      esac
 
       REPO_URL=$1
-      STRATEGY=$2
-      if [ "$STRATEGY" != "patch" ] && [ "$STRATEGY" != "minor" ]; then
-        echo "Usage: $0 REPO_URL [patch|minor]"
-        exit 1
+      MODE=$2
+      if [ "$MODE" = "--tag" ]; then
+        NEW_TAG=$3
+        case "$NEW_TAG" in
+          ''|-*)
+            echo "Enter a valid Git tag name that does not start with a hyphen."
+            exit 1
+            ;;
+        esac
+        if ! git check-ref-format "refs/tags/$NEW_TAG"; then
+          echo "Invalid Git tag name: $NEW_TAG"
+          exit 1
+        fi
       fi
 
       TMP_DIR=$(mktemp -d)
@@ -230,6 +238,27 @@ templates:
       git clone "$REPO_URL" repo
       cd repo
 
+      if [ "$MODE" = "--tag" ]; then
+        if git ls-remote --exit-code --tags origin "refs/tags/$NEW_TAG" > /dev/null; then
+          echo "Git tag $NEW_TAG already exists. Tags will not be overwritten."
+          exit 1
+        else
+          status=$?
+          if [ "$status" -ne 2 ]; then
+            echo "Could not check existing tags. Check repository access before retrying."
+            exit 1
+          fi
+        fi
+
+        GIT_COMMIT=$(git rev-parse HEAD)
+        echo "Tagging commit $GIT_COMMIT with $NEW_TAG"
+        git tag "$NEW_TAG"
+        echo "Pushing tag $NEW_TAG"
+        git push origin "refs/tags/$NEW_TAG:refs/tags/$NEW_TAG"
+        echo "Pushed tag $NEW_TAG for commit $GIT_COMMIT."
+        exit 0
+      fi
+
       # Modified code from https://stackoverflow.com/a/51728322
       # Get the highest tag number
       VERSION=$(git describe --abbrev=0 --tags)
@@ -240,13 +269,13 @@ templates:
       PATCH="${VERSION%%.*}"; VERSION="${VERSION#*.}"
 
       # Increase version
-      if [ "$STRATEGY" = "patch" ]; then
+      if [ "$MODE" = "patch" ]; then
         PATCH=$((PATCH+1))
-      elif [ "$STRATEGY" = "minor" ]; then
+      elif [ "$MODE" = "minor" ]; then
         MINOR=$((MINOR+1))
         PATCH=0
       else
-        echo "Unknown strategy: $STRATEGY"
+        echo "Unknown mode: $MODE"
         exit 1
       fi
       VERSION=$(git describe --abbrev=0 --tags)
@@ -406,14 +435,12 @@ commands:
           - uni_kakurenbo
 
       - name: codimd
-        templateRef: dispatch-github-workflow
+        templateRef: release-tag
         allowArgs: true
-        argsSyntax: "X.Y.Z-N"
+        argsSyntax: "traP-X.Y.Z-N"
         argsPrefix:
-          - traPtitech
-          - codimd
-          - publish-release-image.yml
-          - traP
+          - git@github.com:traPtitech/codimd.git
+          - --tag
         operators:
           - yasako
           - Kentaro1043
