@@ -1,6 +1,6 @@
 resources:
   # renovate:github-url
-  - https://raw.githubusercontent.com/argoproj/argo-cd/v3.6.2/manifests/install.yaml
+  - https://raw.githubusercontent.com/argoproj/argo-cd/v3.6.3/manifests/install.yaml
   - appset-certificate.yaml
   - appset-ingress-route.yaml
   - certificate.yaml
@@ -15,10 +15,6 @@ configMapGenerator:
       - config/helm
 
 patches:
-  # なんかIPv6のNetworkPolicyがぶっ壊れてるので消す
-  - path: patches/delete-network-policy.yaml
-    target:
-      kind: NetworkPolicy
   # Set resource requests for most demanding pods
   - path: patches/requirements.yaml
   # Normal file-wise patches
