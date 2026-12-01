@@ -19,7 +19,7 @@ spec:
 
       containers:
         - name: rucq-backend
-          image: ghcr.io/traptitech/rucq:main@sha256:3c2046cdc22feda62373ab121e70349dd86790b356c18e9d2c15bd437a314c4d
+          image: ghcr.io/traptitech/rucq:main@sha256:a504af8d8c1bc5b1ec1c18f562cfea23c3af8ac7b301adc2ddc448e4cc2891af
           env:
             - name: RUCQ_CORS_ALLOW_ORIGINS
               value: "rucq-admin-dev.trapti.tech"
