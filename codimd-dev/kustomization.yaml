@@ -5,6 +5,9 @@ resources:
   - ../codimd
 
 patches:
+  # deployment-patch.yaml の名前を変更するときは、次の設定の matchFileNames も更新する。
+  # - .github/renovate/auto-merge.json5
+  # - .github/renovate/custom-versioning.json5
   - path: deployment-patch.yaml
     target:
       kind: Deployment
