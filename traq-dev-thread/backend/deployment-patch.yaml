@@ -17,14 +17,14 @@ spec:
               - key: service-account.json
                 path: service-account.json
         - name: database
-          emptyDir:
-            sizeLimit: 1Gi
+          persistentVolumeClaim:
+            claimName: traq-database
         - name: storage
-          emptyDir:
-            sizeLimit: 2Gi
+          persistentVolumeClaim:
+            claimName: traq-storage
         - name: search-data
-          emptyDir:
-            sizeLimit: 1Gi
+          persistentVolumeClaim:
+            claimName: traq-search-data
       containers:
         - name: traq-backend
           image: ghcr.io/traptitech/traq:thread@sha256:974716d931e9cba6a0e422e04c0c94fc81f024029e1bd7cf2531434592d1fd21
@@ -97,6 +97,7 @@ spec:
           volumeMounts:
             - name: database
               mountPath: /var/lib/mysql
+              subPath: mysql
           startupProbe:
             exec:
               command: ["healthcheck.sh", "--connect", "--innodb_initialized"]

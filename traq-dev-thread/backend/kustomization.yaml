@@ -3,6 +3,7 @@ resources:
   - ../../traq/backend/deployment.yaml
   - ../../traq/backend/service.yaml
   - ../../traq/backend/ingress-route.yaml
+  - pvc.yaml
 
 patches:
   - path: ../../traq-dev/backend/deployment-patch.yaml

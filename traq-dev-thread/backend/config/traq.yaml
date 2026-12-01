@@ -20,7 +20,7 @@ mariadb:
   connection:
     maxOpen: 10
 
-# Pod の削除時に DB と添付ファイルをまとめて破棄する。
+# 添付ファイル・アイコン・スタンプ画像を PVC に保存する。
 storage:
   type: local
   local:
