@@ -28,7 +28,7 @@ backend:
 staging:
   enabled: true
   # renovate:image-full
-  image: "ghcr.io/traptitech/rucq-ui:main@sha256:a37a349ec0726a3e12420427b7fcbeaf85e773982d5e0618b9af8a120994169d"
+  image: "ghcr.io/traptitech/rucq-ui:main@sha256:6fcb38495ad78f9c8f3c6f31b125496b72bdd5ff41ca3d3c9fd9ecf5be2676b0"
 
 otherParameters:
   port: 80
