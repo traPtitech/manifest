@@ -500,6 +500,7 @@ commands:
           - Kentaro1043
           - renkon
           - saiten
+          - Pugma
       - name: portal-dev
         templateRef: kubectl
         argsPrefix:
@@ -516,6 +517,7 @@ commands:
           - Kentaro1043
           - renkon
           - saiten
+          - Pugma
       - name: portal-v2-dev
         templateRef: kubectl
         argsPrefix:
@@ -532,6 +534,7 @@ commands:
           - Kentaro1043
           - renkon
           - saiten
+          - Pugma
       - name: rucq
         templateRef: kubectl
         argsPrefix:
