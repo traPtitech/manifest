@@ -335,19 +335,23 @@ commands:
     operators:
       - Takeno_hito
       - cp20
+      - aorinngo
       - Kentaro1043
-      - latadeluxe
-      - ramdos
-      - matsun
-      - rei
-      - Oxojo
-      - o_ER4
-      - pirosiki
-      - Pugma
-      - BN256
-      - y_33550336
       - renkon
-      - uni_kakurenbo
+      - yasako
+      - rurun
+      - hiko9907
+      - quarantineeeeeeeeee
+      - msk
+      - y_33550336
+      - nature36
+      - ramdos
+      - gurukun41
+      - Oxojo
+      - BN256
+      - pirosiki
+      - Futadaruma
+      - Pugma
 
   - name: renovate
     description: "バージョンチェック(Renovate)を開始します。"
@@ -370,9 +374,10 @@ commands:
         operators:
           - Takeno_hito
           - cp20
-          - pikachu
+          - aorinngo
+          - Kentaro1043
+          - renkon
           - ramdos
-          - Pugma
 
       - name: traq-ui
         templateRef: release-npm
@@ -383,11 +388,9 @@ commands:
         operators:
           - Takeno_hito
           - cp20
-          - noc7t
-          - pikachu
-          - rei
-          - TwoSquirrels
-          - Pugma
+          - aorinngo
+          - Kentaro1043
+          - renkon
           - uni_kakurenbo
 
       - name: ns
@@ -399,9 +402,10 @@ commands:
         operators:
           - Takeno_hito
           - cp20
-          - pikachu
+          - aorinngo
+          - Kentaro1043
+          - renkon
           - pirosiki
-          - Pugma
 
       - name: pf-backend
         templateRef: release-tag
@@ -412,9 +416,10 @@ commands:
         operators:
           - Takeno_hito
           - cp20
-          - Pugma
-          - shogotin
-          - Futadaruma
+          - aorinngo
+          - Kentaro1043
+          - renkon
+          - H1rono_K
 
       - name: pf-ui
         templateRef: release-tag
@@ -425,8 +430,9 @@ commands:
         operators:
           - Takeno_hito
           - cp20
-          - Pugma
-          - shogotin
+          - aorinngo
+          - Kentaro1043
+          - renkon
           - Futadaruma
 
       - name: pf-dashboard
@@ -438,8 +444,9 @@ commands:
         operators:
           - Takeno_hito
           - cp20
-          - Pugma
-          - shogotin
+          - aorinngo
+          - Kentaro1043
+          - renkon
           - Futadaruma
 
   - name: restart
@@ -457,15 +464,10 @@ commands:
         operators:
           - Takeno_hito
           - cp20
+          - aorinngo
           - Kentaro1043
-          - latadeluxe
+          - renkon
           - ramdos
-          - matsun
-          - rei
-          - Oxojo
-          - o_ER4
-          - pirosiki
-          - Pugma
       - name: traq-dev
         templateRef: kubectl
         argsPrefix:
@@ -478,21 +480,10 @@ commands:
         operators:
           - Takeno_hito
           - cp20
+          - aorinngo
           - Kentaro1043
-          - latadeluxe
+          - renkon
           - ramdos
-          - matsun
-          - rei
-          - Oxojo
-          - o_ER4
-          - pirosiki
-          - Pugma
-          - issaimaru
-          - YNotchi_HKTIte2
-          - Eraxyso
-          - shota_s
-          - tidus
-          - akimo
       - name: portal
         templateRef: kubectl
         argsPrefix:
@@ -505,19 +496,10 @@ commands:
         operators:
           - Takeno_hito
           - cp20
+          - aorinngo
           - Kentaro1043
-          - latadeluxe
-          - ramdos
-          - matsun
-          - rei
-          - Oxojo
-          - o_ER4
-          - pirosiki
-          - Pugma
+          - renkon
           - saiten
-          - zer0-star
-          - Hueter
-          - soramea
       - name: portal-dev
         templateRef: kubectl
         argsPrefix:
@@ -530,19 +512,10 @@ commands:
         operators:
           - Takeno_hito
           - cp20
+          - aorinngo
           - Kentaro1043
-          - latadeluxe
-          - ramdos
-          - matsun
-          - rei
-          - Oxojo
-          - o_ER4
-          - pirosiki
-          - Pugma
+          - renkon
           - saiten
-          - zer0-star
-          - Hueter
-          - soramea
       - name: portal-v2-dev
         templateRef: kubectl
         argsPrefix:
@@ -555,19 +528,10 @@ commands:
         operators:
           - Takeno_hito
           - cp20
+          - aorinngo
           - Kentaro1043
-          - latadeluxe
-          - ramdos
-          - matsun
-          - rei
-          - Oxojo
-          - o_ER4
-          - pirosiki
-          - Pugma
+          - renkon
           - saiten
-          - zer0-star
-          - Hueter
-          - soramea
       - name: rucq
         templateRef: kubectl
         argsPrefix:
@@ -580,8 +544,10 @@ commands:
         operators:
           - Takeno_hito
           - cp20
+          - aorinngo
           - Kentaro1043
-          - pirosiki
+          - renkon
+          - akimo
       - name: rucq-dev
         templateRef: kubectl
         argsPrefix:
@@ -594,8 +560,10 @@ commands:
         operators:
           - Takeno_hito
           - cp20
+          - aorinngo
           - Kentaro1043
-          - pirosiki
+          - renkon
+          - akimo
       - name: booq
         templateRef: kubectl
         argsPrefix:
@@ -608,8 +576,10 @@ commands:
         operators:
           - Takeno_hito
           - cp20
+          - aorinngo
           - Kentaro1043
-          - pirosiki
+          - renkon
+          - o_ER4
       - name: booq-dev
         templateRef: kubectl
         argsPrefix:
@@ -622,8 +592,10 @@ commands:
         operators:
           - Takeno_hito
           - cp20
+          - aorinngo
           - Kentaro1043
-          - pirosiki
+          - renkon
+          - o_ER4
       - name: ns-dev
         templateRef: kubectl
         argsPrefix:
@@ -639,12 +611,12 @@ commands:
           - sts/ns-gitea-integration
           - sts/ns-ssgen
         operators:
-          - pirosiki
+          - Takeno_hito
           - cp20
-          - Pugma
+          - aorinngo
           - Kentaro1043
-          - y_33550336
-          - uni_kakurenbo
+          - renkon
+          - pirosiki
 
   # - name: maintenance
   #   description: "一部サービスのメンテナンス状態を管理します。"
@@ -676,6 +648,9 @@ commands:
     operators:
       - Takeno_hito
       - cp20
+      - aorinngo
+      - Kentaro1043
+      - renkon
 
 servers:
   sakura:
