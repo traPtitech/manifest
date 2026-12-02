@@ -27,11 +27,35 @@ mainブランチへの変更は、ArgoCDによって自動的に本番環境へ�
 2. `mise run setup`を実行
    - 必要なツール・ファイル群がセットアップされる
 
+### 開発スクリプト
+
+`mise run`の一覧を参照してください。
+
+```shell
+# 以下、<dir>未指定時はカレントディレクトリに実行される
+# dry-run をつけることで、Secret復号用秘密鍵がなくても実行できる
+
+# セットアップ、最初に1度実行
+mise run setup
+
+# <dir>のkustomization.yamlをビルド
+mise run dry-run build <dir>
+
+# <dir>のmanifestの正常性を検証 (CIのValidateと同等)
+mise run dry-run build <dir> | mise run check
+
+# <dir>のmanifestをmainと比較 (PRコメントのdiffと同等)
+mise run dry-run diff-to-old <dir>
+
+# <dir>のmanifestをフォーマット
+mise run fmt <dir>
+```
+
 ### エディタ設定
 
 #### Visual Studio Code
 
-[Kubernetes](https://marketplace.visualstudio.com/items?itemName=ms-kubernetes-tools.vscode-kubernetes-tools)および[YAML](https://marketplace.visualstudio.com/items?itemName=redhat.vscode-yaml)をインストールしてください。
+[Kubernetes](https://marketplace.visualstudio.com/items?itemName=ms-kubernetes-tools.vscode-kubernetes-tools)と[YAML](https://marketplace.visualstudio.com/items?itemName=redhat.vscode-yaml)をインストールしてください。
 
 リソースのタイプに応じて補完が効くようになったり、作りたいリソース名（例: `Deployment`、`Service`）を入力するとテンプレートを挿入してくれたりします。
 
@@ -54,6 +78,24 @@ e.g. [https://raw.githubusercontent.com/argoproj/argo-cd/master/manifests/crds/a
 
 1. 編集したいリソースのyamlを追加・削除・編集します。
 2. リソースを追加・削除した場合、各ディレクトリの `kustomization.yaml` の `resources` フィールドの更新を忘れないようにすること。
+
+### forward auth を使う場合
+
+`auth` namespace の middleware（`auth-trap-jp-hard` など）をホストの一部のパスにだけ付けるときは、そのホストの `/_oauth/` にも同じ middleware を付けたルートを足してください。
+ログインの最後に、各ホストの `/_oauth/ticket` で ticket を受け取るからです。このパスがアプリに届くと、ログインが終わらないうえ、アプリへのリクエストを読める人がそのホストにユーザーとしてログインできてしまいます。
+
+```yaml
+- kind: Rule
+  match: Host(`app.trap.jp`) && PathPrefix(`/_oauth/`)
+  middlewares:
+    - name: auth-trap-jp-hard
+      namespace: auth
+  services:
+    - name: app # どの Service でもよい
+      port: 80
+```
+
+CI の Validate がこれを検査します。検査は、forward auth の middleware を付けたルートのうち、ルールが `Host(...)` だけのものか、`PathPrefix(`/_oauth/`)` を含むものがあるかだけを見ています。ルールの優先度は見ないので、`/_oauth/` に一致する、middleware のないルートを別に書くと、検査を通っても ticket がアプリに届きます。
 
 ### アプリ自体を新しく追加する場合
 
@@ -95,7 +137,7 @@ stringData:
 ファイルの中身が暗号化されて置き換わります。
 
 ```shell
-.scripts/secret-encrypt.sh secret.yaml
+mise run secret-encrypt secret.yaml
 # 実行後、secret.yaml は削除され、secret.enc.yaml が生成されます
 ```
 
@@ -127,7 +169,7 @@ generators:
 
 既存Secretの値だけを上書きしたい場合、次のスクリプトで編集できます。
 
-- `.scripts/secret-set.sh filename key data`
+- `mise run secret-set filename key data`
   - filenameにはファイル名
   - keyにはstringData以下のキー名
   - dataには上書きしたいデータ
@@ -136,15 +178,15 @@ Secret全体を一旦復号化して編集したい場合は、次のスクリ�
 誤ってコミットすることを防ぐため、ファイルシステム上で復号化はされず、エディター上で編集します。
 エディターを閉じると自動的に再度暗号化されます。
 
-- `.scripts/secret-edit.sh filename`
+- `mise run secret-edit filename`
 
 ### 鍵の追加 / 削除方法
 
 当然復号化できる鍵を1つ以上持っていないと（つまりadminでないと）できません。
 
 1. `.sops.yaml` の `age` フィールドの公開鍵一覧(comma-separated)を更新
-2. すべてのSecretファイルに対して、`.scripts/secret-updatekeys.sh filename` を実行
-   - `secrets` ディレクトリ以下に存在するので `find . -type f -path '*/secrets/*' | xargs -n 1 ./updatekeys-secret.sh` とすると楽
+2. すべてのSecretファイルに対して、`mise run secret-updatekeys filename` を実行
+   - `secrets` ディレクトリ以下に存在するので `find . -type f -path '*/secrets/*' | xargs -n 1 mise run secret-updatekeys` とすると楽
 
 NOTE: 鍵を削除する場合、中身は遡って復号化できることに注意
 鍵が漏れた場合はSecretの中身も変えないといけません

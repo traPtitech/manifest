@@ -24,7 +24,7 @@ spec:
 
       containers:
         - name: jomon-dev-backend
-          image: ghcr.io/traptitech/jomon-v2:latest@sha256:eb1fcd7b97d78521b0a67c3e5771106eebb8e84049a6137c2a4ee4ccb07a0c71
+          image: ghcr.io/traptitech/jomon-v2:latest@sha256:1e69b2934c51b3781c07f438836acc38bd0d4cf3fbad83122274da70bbc2bacd
           imagePullPolicy: Always
           ports:
             - containerPort: 1323

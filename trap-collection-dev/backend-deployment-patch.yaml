@@ -18,7 +18,7 @@ spec:
 
       containers:
         - name: trap-collection-backend
-          image: ghcr.io/traptitech/trap-collection-server:main@sha256:bd7f0f634f5cd014116f0eca4c0397f99eb1625c247153657da9f6b1d712f05c
+          image: ghcr.io/traptitech/trap-collection-server:main@sha256:fc8d6ae3844c63b7765bc1c84fa0a0b7effbeca1faaca63d56f15b59e8dd893a
           env:
             - name: CLIENT_ID
               valueFrom:
