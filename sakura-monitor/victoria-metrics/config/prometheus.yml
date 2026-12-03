@@ -364,10 +364,11 @@ scrape_configs:
       - targets:
           - private.iee221.tokyotech.org:9100
           - private.qall-linode.tokyotech.org:9100
+          - tailscale.kmbk.tokyotech.org:9100
     relabel_configs:
       - source_labels: [__address__]
         target_label: node
-        regex: ^(private\.|)([^:]+):.+
+        regex: ^(private\.|tailscale\.|)([^:]+):.+
         replacement: ${2}
 
   # TODO: delete endpoints once nodes are incorporated into the cluster
