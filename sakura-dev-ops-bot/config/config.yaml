@@ -442,11 +442,13 @@ commands:
           - git@github.com:traPtitech/codimd.git
           - --tag
         operators:
-          - yasako
+          - Takeno_hito
+          - cp20
+          - aorinngo
           - Kentaro1043
           - renkon
+          - yasako
           - y_33550336
-          - cp20
 
       - name: ns
         templateRef: release-tag
