@@ -21,15 +21,3 @@ spec:
   resources:
     requests:
       storage: 2Gi
----
-apiVersion: v1
-kind: PersistentVolumeClaim
-metadata:
-  name: traq-search-data
-spec:
-  accessModes:
-    - ReadWriteOnce
-  storageClassName: longhorn-dev
-  resources:
-    requests:
-      storage: 1Gi
