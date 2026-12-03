@@ -8,7 +8,7 @@
     "vapidKey": "BPHegiDotHG7TlKhoW1qvwUYjOQj1C7RgKjvw3etUJZ_4x3LWUtFVXtRANWwckJX4G2w3CVj4zwi5QNThg7DZH4",
   },
   "enableQall": false,
-  "enableSearch": true,
+  "enableSearch": false,
   "isRootChannelSelectableAsParentChannel": false,
   "showWidgetCopyButton": true,
   "fallbackChannelPath": "general",

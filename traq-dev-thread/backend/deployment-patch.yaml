@@ -7,8 +7,6 @@ spec:
     spec:
       automountServiceAccountToken: false
       enableServiceLinks: false
-      securityContext:
-        fsGroup: 1000
       volumes:
         - name: keys
           secret:
@@ -22,9 +20,6 @@ spec:
         - name: storage
           persistentVolumeClaim:
             claimName: traq-storage
-        - name: search-data
-          persistentVolumeClaim:
-            claimName: traq-search-data
       containers:
         - name: traq-backend
           image: ghcr.io/traptitech/traq:thread@sha256:0a28f4a7f9c52c0a33d60d538043cbbaba5b36fcc48c887d7b1cdbf505ee5bc9
@@ -50,7 +45,7 @@ spec:
               value: traq-dev-thread
             - name: GOMEMLIMIT
               value: "200MiB"
-          # DB・Elasticsearch の起動後、標準スタンプの導入などを最大15分待つ。
+          # DB の起動後、標準スタンプの導入などを最大15分待つ。
           startupProbe:
             periodSeconds: 5
             failureThreshold: 180
@@ -123,78 +118,4 @@ spec:
             limits:
               cpu: "500m"
               memory: "256Mi"
-              ephemeral-storage: "2Gi"
-        - name: elasticsearch
-          image: ghcr.io/traptitech/es-with-sudachi:8.17.10-3.5.0@sha256:1742626f717fb2288d5e9a217b5b696d34d9e6b8dee729350d3eefe26fe89c85
-          restartPolicy: Always
-          securityContext:
-            runAsUser: 1000
-            runAsGroup: 0
-            runAsNonRoot: true
-          env:
-            - name: discovery.type
-              value: single-node
-            # Pod 内の traQ だけが接続する。Service・Ingress には公開しない。
-            - name: network.host
-              value: "127.0.0.1"
-            - name: http.host
-              value: "127.0.0.1"
-            - name: transport.host
-              value: "127.0.0.1"
-            - name: xpack.security.enabled
-              value: "false"
-            - name: xpack.ml.enabled
-              value: "false"
-            # 開発用の小規模構成ではホストの vm.max_map_count を変更しない。
-            - name: node.store.allow_mmap
-              value: "false"
-            - name: ES_JAVA_OPTS
-              value: "-Xms512m -Xmx512m"
-          volumeMounts:
-            - name: search-data
-              mountPath: /usr/share/elasticsearch/data
-          # 単一ノードではレプリカを配置できないため yellow も正常とする。
-          startupProbe:
-            exec:
-              command:
-                - curl
-                - --fail
-                - --silent
-                - --max-time
-                - "3"
-                - "http://127.0.0.1:9200/_cluster/health?wait_for_status=yellow&timeout=1s"
-            periodSeconds: 5
-            timeoutSeconds: 5
-            failureThreshold: 60
-          readinessProbe:
-            exec:
-              command:
-                - curl
-                - --fail
-                - --silent
-                - --max-time
-                - "3"
-                - "http://127.0.0.1:9200/_cluster/health?wait_for_status=yellow&timeout=1s"
-            periodSeconds: 10
-            timeoutSeconds: 5
-          livenessProbe:
-            exec:
-              command:
-                - curl
-                - --fail
-                - --silent
-                - --max-time
-                - "3"
-                - "http://127.0.0.1:9200/"
-            periodSeconds: 30
-            timeoutSeconds: 5
-            failureThreshold: 3
-          resources:
-            requests:
-              cpu: "50m"
-              memory: "512Mi"
-              ephemeral-storage: "128Mi"
-            limits:
-              cpu: "500m"
-              memory: "1Gi"
               ephemeral-storage: "2Gi"
