@@ -1,0 +1,11 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: traq-frontend
+
+spec:
+  template:
+    spec:
+      containers:
+        - name: traq-frontend
+          image: ghcr.io/traptitech/traq-ui:thread@sha256:124d19a432ef35ecbd47831d3b35d6756ac3a1c8890f81f22bcf92e81b1c6e41
