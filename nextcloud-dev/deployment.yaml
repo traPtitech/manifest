@@ -32,6 +32,24 @@ spec:
                     values:
                       - las211.tokyotech.org
       containers:
+        - name: imaginary
+          image: ghcr.io/nextcloud-releases/aio-imaginary@sha256:b8aac484efe1542ef1312f1eb00e313ac36117329c4dfb56d8734c63f92a1620
+          args: ["-a", "127.0.0.1"]
+          securityContext:
+            runAsUser: 65534
+            runAsGroup: 65534
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            limits:
+              cpu: 1
+              memory: 1Gi
+            requests:
+              cpu: 100m
+              memory: 128Mi
         - name: nextcloud
           securityContext:
             runAsUser: 33
