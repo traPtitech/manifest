@@ -34,7 +34,7 @@ spec:
       containers:
         # CMYK JPEGのプレビューが、内蔵プレビュー生成では壊れる問題の対応
         - name: imaginary
-          image: ghcr.io/nextcloud-releases/aio-imaginary@sha256:b8aac484efe1542ef1312f1eb00e313ac36117329c4dfb56d8734c63f92a1620
+          image: ghcr.io/nextcloud-releases/aio-imaginary:latest@sha256:b8aac484efe1542ef1312f1eb00e313ac36117329c4dfb56d8734c63f92a1620
           args: ["-a", "127.0.0.1"]
           securityContext:
             runAsUser: 65534
