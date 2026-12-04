@@ -12,7 +12,7 @@ data:
       'overwrite.cli.url' => 'https://drive-dev.trapti.tech',
       'upgrade.disable-web' => true,
       'trusted_domains' => ['drive-dev.trapti.tech'],
-      'preview_imaginary_url' => 'http://127.0.0.1:9000',
+      'preview_imaginary_url' => 'http://127.0.0.1:9001',
       'enabledPreviewProviders' => [
         // デフォルト値 + Imaginary
         'OC\\Preview\\MarkDown',
