@@ -73,7 +73,7 @@ spec:
       # startupProbe が成功した順に次へ進み、起動後も同じ Pod で動かし続ける。
       initContainers:
         - name: mariadb
-          image: mariadb:10.11.19@sha256:0d0945c57f75b3a3b9ebe71aedaaad005fa5305054e8fca3d2e42a8c92b43b5e
+          image: mariadb:10.11.19@sha256:e5fe75b2b9de0eb9f6f9a4d9c97272fb3a7480e389ccd487a786bab2a12cc0d7
           restartPolicy: Always
           args:
             - --bind-address=127.0.0.1
