@@ -8,4 +8,4 @@ spec:
     spec:
       containers:
         - name: traq-frontend
-          image: ghcr.io/traptitech/traq-ui:thread@sha256:e5fdb4eb2da62ba52a8a0ad18c6190e63c2864e4dc3be5f0947a02ca66864241
+          image: ghcr.io/traptitech/traq-ui:thread@sha256:1d657279ce3ff14857d7096c84b845ae3b288f0c45382ebfeb02582f94db0ae3
