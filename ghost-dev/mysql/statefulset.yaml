@@ -16,7 +16,7 @@ spec:
       terminationGracePeriodSeconds: 120
       containers:
         - name: mysql
-          image: mysql:8.0.46@sha256:7dcddc01f13bab2f15cde676d44d01f61fc9f99fe7785e86196dfc07d358ae2b
+          image: mysql:8.4.13@sha256:dda33f32f0a2dce4cdbf3ffc3ea4db2a99d8f3fa4f22ad41986995f5b9fa46e5
           env:
             - name: MYSQL_DATABASE
               value: ghost_dev
