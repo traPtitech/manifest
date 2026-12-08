@@ -147,6 +147,18 @@ ports:
         allowEncodedHash: true
     http3:
       enabled: true
+  # 外部 builder が NeoShowcase の controller につなぐための entrypoint。
+  # builder の接続はビルドのあいだ開いたままの双方向ストリームで、websecure の readTimeout を超えると traefik が切る。
+  # 切れると、controller はビルドの終了を受け取れない。そのため、この entrypoint だけ readTimeout をなくす。
+  ns-builder:
+    port: 10001
+    expose:
+      default: true
+    exposedPort: 10001
+    protocol: TCP
+    transport:
+      respondingTimeouts:
+        readTimeout: 0
 
 ingressRoute:
   dashboard:

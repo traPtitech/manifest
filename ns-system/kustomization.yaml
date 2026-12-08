@@ -19,6 +19,7 @@ resources:
   - components/gitea-integration-service.yaml
   - components/gitea-integration-stateful-set.yaml
   - components/ingress-route.yaml
+  - components/builder-ingress-route.yaml
   - components/migrate-job.yaml
   - components/ssgen-service.yaml
   - components/ssgen-stateful-set.yaml
