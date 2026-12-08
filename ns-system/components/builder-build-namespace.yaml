@@ -1,0 +1,6 @@
+# ns-builder は buildpack のビルドごとに、この namespace に Pod を作って動かす。
+# ここにほかの Secret を置くと、ns-builder は自分が作る Pod の spec を通して、その Secret を読めてしまう。
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: ns-system-build

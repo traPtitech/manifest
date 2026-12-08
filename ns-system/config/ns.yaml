@@ -35,17 +35,29 @@ components:
     buildkit:
       address: unix:///run/buildkit/buildkitd.sock
     buildpack:
-      helper:
-        address: http://localhost:1235
-        listenPort: 1235
-      remoteDir: /workspace
+      runtime: k8s
+      # renovate:image-full
+      image: "docker.io/paketobuildpacks/builder-jammy-full:0.3.726"
       platformAPI: "0.11"
+      k8s:
+        namespace: ns-system-build
+        resources:
+          requests:
+            cpu: "10m"
+            memory: "250Mi"
+          limits:
+            cpu: "2"
+            memory: "1Gi"
+        nodeSelector:
+          - key: kubernetes.io/hostname
+            value: las211.tokyotech.org
     controller:
-      url: http://ns-controller.ns-system.svc.cluster.local:10000
+      url: http://ns-controller.ns-system.svc.cluster.local:10001
     priority: 0
 
   controller:
     port: 10000
+    builderPort: 10001
     # token: <env secret>
     mode: k8s
     k8s:
