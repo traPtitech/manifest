@@ -1,0 +1,40 @@
+# この Role を、ほかの Secret がある namespace に置いてはいけない。Pod を作れる namespace の Secret は、Pod の spec を通してすべて読めるからである。
+kind: Role
+apiVersion: rbac.authorization.k8s.io/v1
+metadata:
+  name: ns-builder
+  namespace: ns-system-build
+
+rules:
+  - apiGroups:
+      - ""
+    resources:
+      - pods
+    verbs:
+      - create
+      - get
+      - list
+      - watch
+      - delete
+      - deletecollection
+  - apiGroups:
+      - ""
+    resources:
+      - pods/log
+    verbs:
+      - get
+  - apiGroups:
+      - ""
+    resources:
+      - pods/exec
+    verbs:
+      - create
+      - get
+  # Secret に get・list・deletecollection を与えてはいけない。list と deletecollection は、namespace にあるすべての Secret の中身を返すからである。
+  - apiGroups:
+      - ""
+    resources:
+      - secrets
+    verbs:
+      - create
+      - delete

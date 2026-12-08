@@ -55,6 +55,8 @@ spec:
               name: webhook
             - containerPort: 10000
               name: grpc
+            - containerPort: 10001
+              name: builder-grpc
             - containerPort: 9100
               name: metrics
           env:

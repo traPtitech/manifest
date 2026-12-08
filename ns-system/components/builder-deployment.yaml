@@ -16,13 +16,12 @@ spec:
       annotations:
         container.apparmor.security.beta.kubernetes.io/buildkitd: unconfined
     spec:
+      serviceAccountName: ns-builder
       enableServiceLinks: false
       nodeSelector:
         kubernetes.io/hostname: las211.tokyotech.org
 
       volumes:
-        - name: ns-bin
-          emptyDir: {}
         - name: socket
           emptyDir: {}
         - name: config
@@ -35,42 +34,7 @@ spec:
           configMap:
             name: known-hosts
 
-      initContainers:
-        - name: buildpack-install
-          image: ns-builder
-          imagePullPolicy: Always
-          command:
-            - cp
-            - /app/ns
-            - /ns-bin
-          volumeMounts:
-            - mountPath: /ns-bin
-              name: ns-bin
-
       containers:
-        - name: buildpack
-          image: paketobuildpacks/builder-jammy-full:0.3.726
-          imagePullPolicy: Always
-          command:
-            - /ns-bin/ns
-            - buildpack-helper
-          args:
-            - --loglevel=debug
-            - --config=/opt/config/ns.yaml
-          volumeMounts:
-            - mountPath: /ns-bin
-              name: ns-bin
-            - mountPath: /opt/config/ns.yaml
-              name: config
-              subPath: ns.yaml
-          resources:
-            requests:
-              cpu: "10m"
-              memory: "250Mi"
-            limits:
-              cpu: "2"
-              memory: "1Gi"
-
         - name: buildkitd
           # privileged: true だと metrics-server からメトリクスをなぜか取得できない
           image: moby/buildkit:v0.35.1-rootless
