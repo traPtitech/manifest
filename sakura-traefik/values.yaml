@@ -161,6 +161,7 @@ ingressRoute:
       secretName: dashboard-tls
 
 experimental:
+  abortOnPluginFailure: true
   plugins:
     sablier:
       moduleName: github.com/sablierapp/sablier-traefik-plugin
