@@ -35,7 +35,7 @@ spec:
           envFrom:
             - secretRef:
                 name: portal-v2-dev-db-password
-          image: ghcr.io/traptitech/portal-v2:staging@sha256:c6be420a0a50379a65b1e1d97fc76d0bd7a6bd31a5048a82f194190845f52e74
+          image: ghcr.io/traptitech/portal-v2:staging@sha256:008f8bbca9074e7c40d7b51ae8311951840e510c62fe69a18d1601aca430fc10
           name: portal-v2-dev
           ports:
             - containerPort: 3000
