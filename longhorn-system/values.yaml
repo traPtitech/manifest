@@ -30,7 +30,9 @@ persistence:
   defaultClass: false # 性能をどの程度要求するか不明なため、一旦デフォルトにしない
 
 defaultSettings:
-  taintTolerations: "monitor-node=true:NoSchedule" # engine-image-eiをデプロイするため
+  # CSIとEngine Imageは監視ノードにも配置し、NeoShowcase専用ノードには配置しない。
+  # 既存環境での変更は全ボリュームのデタッチ後に反映される。
+  taintToleration: "monitor-node=true:NoSchedule"
   defaultDataLocality: best-effort
   # Managerのアップグレード後に全ボリュームのEngineを自動で上げる
   concurrentAutomaticEngineUpgradePerNodeLimit: 1
