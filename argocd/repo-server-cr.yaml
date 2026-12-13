@@ -12,7 +12,7 @@ rules:
     verbs: ["get", "list"]
   # Helm 4's server dry-run checks existing resources rendered by Helm charts.
   - apiGroups: [""]
-    resources: ["services", "serviceaccounts"]
+    resources: ["services", "serviceaccounts", "namespaces"]
     verbs: ["get"]
   - apiGroups: ["apps"]
     resources: ["deployments", "daemonsets", "statefulsets"]
