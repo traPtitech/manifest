@@ -15,3 +15,20 @@ resources:
   - ingress-route.yaml
   - network-policy.yaml
   - storage-classes.yaml
+
+patches:
+  # ManagerのGC頻度を上げて各ノードのヒープ使用量を抑える。チャートに追加の環境変数を指定する項目がないためパッチで設定する。
+  - patch: |-
+      apiVersion: apps/v1
+      kind: DaemonSet
+      metadata:
+        name: longhorn-manager
+        namespace: longhorn-system
+      spec:
+        template:
+          spec:
+            containers:
+              - name: longhorn-manager
+                env:
+                  - name: GOGC
+                    value: "50"
