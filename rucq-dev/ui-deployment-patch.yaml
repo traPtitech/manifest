@@ -19,4 +19,4 @@ spec:
 
       containers:
         - name: rucq-ui
-          image: ghcr.io/traptitech/rucq-ui:main@sha256:366aa63a0b42b78c2116df3a9436891d09fe719165042f621f7588b9fb55e78b
+          image: ghcr.io/traptitech/rucq-ui:main@sha256:0da3624be74d84973aa08cf43baf611d10bfe09110149fb28d26acbf607e711f
