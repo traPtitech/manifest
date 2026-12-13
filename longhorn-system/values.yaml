@@ -32,9 +32,7 @@ persistence:
 defaultSettings:
   taintTolerations: "monitor-node=true:NoSchedule" # engine-image-eiをデプロイするため
   defaultDataLocality: best-effort
-  # Managerのアップグレード後に、全ボリュームのEngineを新しいデフォルトのEngine Imageへ自動で上げる。
-  # 0 (既定) だと各ボリュームは作成時のEngine Imageのまま残る。ノードごとに1つずつ上げて負荷を抑える。
-  # 2026-11-28にkubectl patchで手動設定した値をGitで管理する。
+  # Managerのアップグレード後に全ボリュームのEngineを自動で上げる
   concurrentAutomaticEngineUpgradePerNodeLimit: 1
 
 preUpgradeChecker:
