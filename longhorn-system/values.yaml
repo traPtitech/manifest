@@ -32,6 +32,8 @@ persistence:
 defaultSettings:
   taintTolerations: "monitor-node=true:NoSchedule" # engine-image-eiをデプロイするため
   defaultDataLocality: best-effort
+  # Managerのアップグレード後に全ボリュームのEngineを自動で上げる
+  concurrentAutomaticEngineUpgradePerNodeLimit: 1
 
 preUpgradeChecker:
   jobEnabled: false # ArgoCDで管理する場合はfalse
