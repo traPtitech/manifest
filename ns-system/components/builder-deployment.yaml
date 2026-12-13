@@ -37,7 +37,7 @@ spec:
       containers:
         - name: buildkitd
           # privileged: true だと metrics-server からメトリクスをなぜか取得できない
-          image: moby/buildkit:v0.35.1-rootless
+          image: moby/buildkit:v0.35.2-rootless
           imagePullPolicy: Always
           args:
             - --addr
