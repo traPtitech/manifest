@@ -84,6 +84,40 @@ alloy:
         }
       }
 
+      // anke-to のブラウザ側の計測。エラーや Web Vitals は Loki へ、fetch のトレースは Tempo へ送る
+      // anke-to と anke-to-dev の IngressRoute から同じオリジンで届く (environment はペイロードに含まれる)
+      faro.receiver "anke_to_ui" {
+        log_format = "json"
+        extra_log_labels = {
+          service_name = "anke-to-ui",
+          job = "frontend-activity",
+        }
+
+        server {
+          listen_address = "0.0.0.0"
+          listen_port = 12348
+          max_allowed_payload_size = "64KiB"
+          cors_allowed_origins = [
+            "https://anke-to.trap.jp",
+            "https://anke-to-dev.trapti.tech",
+          ]
+
+          rate_limiting {
+            rate = 20
+            burst_size = 100
+          }
+        }
+
+        sourcemaps {
+          download = false
+        }
+
+        output {
+          logs   = [loki.write.in_cluster.receiver]
+          traces = [otelcol.processor.batch.default.input]
+        }
+      }
+
       discovery.kubernetes "all_pods" {
         role = "pod"
       }
@@ -190,6 +224,9 @@ alloy:
     - name: faro
       port: 12347
       targetPort: 12347
+    - name: faro-anke-to
+      port: 12348
+      targetPort: 12348
     - name: otlp-grpc
       port: 4317
       targetPort: 4317
