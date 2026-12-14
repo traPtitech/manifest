@@ -21,7 +21,7 @@ spec:
 
       containers:
         - name: anke-to-server
-          image: ghcr.io/traptitech/anke-to:main@sha256:dc840ec29ae9c9e25c71d99d036aaa413ae02bfd4633dc958df4841d78092000
+          image: ghcr.io/traptitech/anke-to:main@sha256:cb36f81eaa383ebe50a28f8036229fb5a33812bb14dc63d8239d4da0521ca25a
           env:
             - name: ENV
               value: "staging"
