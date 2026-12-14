@@ -13,6 +13,8 @@ spec:
     metadata:
       labels:
         app: anke-to-server
+        pyroscope.io/scrape: "true"
+        pyroscope.io/port: "6060"
     spec:
       affinity:
         nodeAffinity:
@@ -27,7 +29,7 @@ spec:
 
       containers:
         - name: anke-to-server
-          image: ghcr.io/traptitech/anke-to:3.2.2
+          image: ghcr.io/traptitech/anke-to:3.3.0
           env:
             - name: ENV
               value: "production"
@@ -41,6 +43,16 @@ spec:
               value: "3306"
             - name: PORT
               value: ":3000"
+            - name: METRICS_PORT
+              value: ":9090"
+            - name: PPROF_PORT
+              value: ":6060"
+            - name: ENABLE_DB_METRICS
+              value: "true"
+            - name: DB_METRICS_REFRESH_INTERVAL
+              value: "60"
+            - name: GOMEMLIMIT
+              value: "100MiB"
             - name: TZ
               value: "Asia/Tokyo"
           envFrom:
@@ -49,6 +61,12 @@ spec:
           ports:
             - name: http
               containerPort: 3000
+            - name: metrics
+              containerPort: 9090
+              protocol: TCP
+            - name: pprof
+              containerPort: 6060
+              protocol: TCP
           resources:
             requests:
               cpu: "10m"
