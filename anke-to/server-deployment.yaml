@@ -29,7 +29,7 @@ spec:
 
       containers:
         - name: anke-to-server
-          image: ghcr.io/traptitech/anke-to:3.3.0
+          image: ghcr.io/traptitech/anke-to:3.4.0
           env:
             - name: ENV
               value: "production"
