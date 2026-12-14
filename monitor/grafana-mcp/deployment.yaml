@@ -23,7 +23,7 @@ spec:
 
       containers:
         - name: grafana-mcp
-          image: grafana/mcp-grafana:2.7.0
+          image: grafana/mcp-grafana:2.8.0
           imagePullPolicy: IfNotPresent
           args:
             - --transport
