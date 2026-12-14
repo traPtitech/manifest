@@ -9,6 +9,21 @@ spec:
   tls:
     secretName: anke-to-tls
   routes:
+    # ブラウザの計測 (Faro) を Alloy へ送る
+    - kind: Rule
+      match: Host(`anke-to.trap.jp`) && Path(`/telemetry/collect`) && Method(`POST`)
+      middlewares:
+        - name: faro-telemetry-rate-limit
+        - name: faro-telemetry-buffering
+        - name: auth-trap-jp-hard
+          namespace: auth
+        - name: faro-telemetry-strip-credentials
+        - name: faro-telemetry-path
+      services:
+        - namespace: alloy
+          kind: Service
+          name: alloy
+          port: 12348
     - kind: Rule
       match: Host(`anke-to.trap.jp`) && PathPrefix(`/api/`)
       middlewares:

@@ -47,6 +47,16 @@ spec:
               value: "50MiB"
             - name: TZ
               value: "Asia/Tokyo"
+            # トレースを Alloy 経由で Tempo へ送る
+            - name: OTEL_SERVICE_NAME
+              value: anke-to
+            - name: OTEL_RESOURCE_ATTRIBUTES
+              value: deployment.environment.name=development
+            - name: OTEL_EXPORTER_OTLP_ENDPOINT
+              value: http://alloy.alloy.svc.cluster.local:4318
+            # ブラウザ (Faro) の採否に従い、ブラウザを経由しないリクエストはすべて記録する
+            - name: OTEL_TRACES_SAMPLER
+              value: parentbased_always_on
           envFrom:
             - secretRef:
                 name: anke-to-secrets
