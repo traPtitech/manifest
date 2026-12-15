@@ -14,7 +14,7 @@ spec:
         args:
           - |
             set -euo pipefail
-            mariadb-dump --host=tailscale.kmbk.tokyotech.org --port=33060 \
+            mariadb-dump --host=private.mcs331.tokyotech.org --port=33060 \
               --user=service_traq_r_dev --single-transaction --quick \
               --skip-lock-tables --no-tablespaces service_traq_r_dev | gzip > /tmp/traq.sql.gz
         env:

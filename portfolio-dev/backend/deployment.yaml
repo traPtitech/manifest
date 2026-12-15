@@ -5,6 +5,7 @@ metadata:
   labels:
     app: portfolio-backend
 spec:
+  replicas: 0
   selector:
     matchLabels:
       app: portfolio-backend
@@ -35,7 +36,7 @@ spec:
             - name: TPF_DB_USER
               value: "service_portfolio_dev"
             - name: TPF_DB_HOST
-              value: "tailscale.kmbk.tokyotech.org"
+              value: "private.mcs331.tokyotech.org"
             - name: TPF_DB_NAME
               value: "service_portfolio_dev"
             - name: TPF_DB_PORT

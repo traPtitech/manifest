@@ -13,7 +13,7 @@ common:
       url: https://adminer.ns-dev.trapti.tech/
 
   db:
-    host: tailscale.kmbk.tokyotech.org
+    host: private.mcs331.tokyotech.org
     port: 33060
     username: service_neoshowcase_dev
     # password: <defined by secret>
@@ -159,7 +159,7 @@ builder:
       mirrors = ["mirror.gcr.io"]
 
 controller:
-  replicas: 1
+  replicas: 0
   nodeSelector:
     kubernetes.io/hostname: eee101.tokyotech.org
   resources:
@@ -174,7 +174,7 @@ controller:
     port: 2202
 
 dashboard:
-  replicas: 1
+  replicas: 0
   nodeSelector:
     kubernetes.io/hostname: eee101.tokyotech.org
   resources:
@@ -186,7 +186,7 @@ dashboard:
       memory: 50Mi
 
 gateway:
-  replicas: 1
+  replicas: 0
   nodeSelector:
     kubernetes.io/hostname: eee101.tokyotech.org
   resources:
@@ -223,7 +223,7 @@ sablier:
       memory: 128Mi
 
 ssgen:
-  replicas: 2
+  replicas: 0
   nodeSelector:
     kubernetes.io/hostname: las211.tokyotech.org
   pvc:
