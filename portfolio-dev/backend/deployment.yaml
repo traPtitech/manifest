@@ -5,6 +5,7 @@ metadata:
   labels:
     app: portfolio-backend
 spec:
+  replicas: 1
   selector:
     matchLabels:
       app: portfolio-backend
