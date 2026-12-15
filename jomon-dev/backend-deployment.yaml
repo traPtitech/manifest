@@ -3,6 +3,7 @@ kind: Deployment
 metadata:
   name: jomon-dev-backend
 spec:
+  replicas: 1
   selector:
     matchLabels:
       app.kubernetes.io/name: jomon-dev-backend
