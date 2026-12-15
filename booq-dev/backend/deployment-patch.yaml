@@ -6,6 +6,7 @@ metadata:
     app: booq-backend
 
 spec:
+  replicas: 0
   template:
     spec:
       nodeSelector:
@@ -20,6 +21,8 @@ spec:
               value: "booq-dev.trapti.tech"
             - name: MYSQL_USERNAME
               value: "service_booq_dev"
+            - name: MYSQL_HOST
+              value: "private.mcs331.tokyotech.org"
             - name: MYSQL_PORT
               value: "33060"
             - name: MYSQL_DATABASE

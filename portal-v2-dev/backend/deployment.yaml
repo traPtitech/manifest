@@ -5,7 +5,7 @@ metadata:
     app: portal-v2-dev-backend
   name: portal-v2-dev-backend
 spec:
-  replicas: 1
+  replicas: 0
   selector:
     matchLabels:
       app: portal-v2-dev-backend
@@ -23,7 +23,7 @@ spec:
             - name: DB_DATABASE
               value: service_portal-v2_dev
             - name: DB_HOST
-              value: tailscale.kmbk.tokyotech.org
+              value: private.mcs331.tokyotech.org
             - name: DB_PORT
               value: "33060"
             - name: DB_USER

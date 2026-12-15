@@ -76,7 +76,7 @@ data:
       ),
 
       'dbtype' => 'mysql',
-      'dbhost' => 'tailscale.kmbk.tokyotech.org:33060',
+      'dbhost' => 'private.mcs331.tokyotech.org:33060',
       'dbuser' => 'service_drive_dev',
       'dbpassword' => getenv('DB_PASSWORD'),
       'dbname' => 'service_drive_dev',

@@ -3,6 +3,7 @@ kind: Deployment
 metadata:
   name: jomon-dev-backend
 spec:
+  replicas: 0
   selector:
     matchLabels:
       app.kubernetes.io/name: jomon-dev-backend
@@ -79,7 +80,7 @@ spec:
                   name: jomon-dev-secret
                   key: MARIADB_PASSWORD
             - name: MARIADB_HOSTNAME
-              value: "tailscale.kmbk.tokyotech.org"
+              value: "private.mcs331.tokyotech.org"
             - name: MARIADB_PORT
               value: "33060"
             - name: MARIADB_DATABASE
