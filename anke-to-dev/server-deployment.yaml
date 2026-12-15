@@ -6,7 +6,6 @@ metadata:
     app: anke-to-server
 
 spec:
-  replicas: 0
   selector:
     matchLabels:
       app: anke-to-server

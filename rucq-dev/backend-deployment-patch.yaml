@@ -4,7 +4,6 @@ metadata:
   name: rucq-backend
 
 spec:
-  replicas: 0
   template:
     spec:
       affinity:
