@@ -1,0 +1,14 @@
+resources:
+  - certificate.yaml
+  - deployment.yaml
+  - ingress-route.yaml
+  - service.yaml
+  - volume-storage.yaml
+
+generators:
+  - ksops.yaml
+
+configMapGenerator:
+  - name: gitea-config
+    files:
+      - config/app.ini
