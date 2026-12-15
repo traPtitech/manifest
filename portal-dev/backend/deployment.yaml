@@ -5,7 +5,7 @@ metadata:
     app: portal-dev-backend
   name: portal-dev-backend
 spec:
-  replicas: 0
+  replicas: 1
   selector:
     matchLabels:
       app: portal-dev-backend

@@ -6,7 +6,6 @@ metadata:
     app: booq-backend
 
 spec:
-  replicas: 0
   template:
     spec:
       nodeSelector:
