@@ -5,6 +5,7 @@ metadata:
   labels:
     app.kubernetes.io/name: knoq-backend
 spec:
+  replicas: 0
   selector:
     matchLabels:
       app.kubernetes.io/name: knoq-backend
@@ -50,7 +51,7 @@ spec:
                   name: knoq-secret
                   key: MARIADB_PASSWORD
             - name: MARIADB_HOSTNAME
-              value: "tailscale.kmbk.tokyotech.org"
+              value: "private.mcs331.tokyotech.org"
             - name: MARIADB_DATABASE
               value: "service_knoq"
             - name: SESSION_KEY

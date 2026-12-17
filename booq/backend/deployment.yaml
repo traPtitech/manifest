@@ -6,6 +6,7 @@ metadata:
     app: booq-backend
 
 spec:
+  replicas: 0
   selector:
     matchLabels:
       app: booq-backend
@@ -25,7 +26,7 @@ spec:
             - name: MYSQL_USERNAME
               value: "service_booq"
             - name: MYSQL_HOST
-              value: "tailscale.kmbk.tokyotech.org"
+              value: "private.mcs331.tokyotech.org"
             - name: MYSQL_DATABASE
               value: "service_booq"
             - name: OS_CONTAINER

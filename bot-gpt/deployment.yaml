@@ -4,7 +4,7 @@ metadata:
   name: bot-gpt
 
 spec:
-  replicas: 1
+  replicas: 0
   selector:
     matchLabels:
       app: bot-gpt
@@ -18,7 +18,7 @@ spec:
           image: ghcr.io/traptitech/bot_gpt:main@sha256:95186fea4ddf3e5fe64ce312c5e940ebe081635856494ac66eca375c2854deca
           env:
             - name: DB_HOST
-              value: tailscale.kmbk.tokyotech.org
+              value: private.mcs331.tokyotech.org
             - name: DB_PORT
               value: "3306"
             - name: DB_NAME
