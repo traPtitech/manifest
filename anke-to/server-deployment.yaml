@@ -6,6 +6,7 @@ metadata:
     app: anke-to-server
 
 spec:
+  replicas: 0
   selector:
     matchLabels:
       app: anke-to-server
@@ -36,7 +37,7 @@ spec:
             - name: MARIADB_USERNAME
               value: "service_anke_to"
             - name: MARIADB_HOSTNAME
-              value: "tailscale.kmbk.tokyotech.org"
+              value: "private.mcs331.tokyotech.org"
             - name: MARIADB_DATABASE
               value: "service_anke_to"
             - name: MARIADB_PORT

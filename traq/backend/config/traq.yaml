@@ -26,7 +26,7 @@ gcp:
       enabled: false
 
 mariadb:
-  host: tailscale.kmbk.tokyotech.org
+  host: private.mcs331.tokyotech.org
   port: 3306
   username: service_traq_r
   # password: <env secret>

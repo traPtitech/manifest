@@ -5,6 +5,7 @@ metadata:
   labels:
     app.kubernetes.io/name: jomon
 spec:
+  replicas: 0
   selector:
     matchLabels:
       app.kubernetes.io/name: jomon
@@ -53,7 +54,7 @@ spec:
                   name: jomon-secret
                   key: MARIADB_PASSWORD
             - name: MARIADB_HOSTNAME
-              value: "tailscale.kmbk.tokyotech.org:3306"
+              value: "private.mcs331.tokyotech.org:3306"
             - name: MARIADB_DATABASE
               value: "service_jomon"
             - name: OS_CONTAINER

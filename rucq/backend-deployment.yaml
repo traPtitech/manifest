@@ -6,6 +6,7 @@ metadata:
     app: rucq-backend
 
 spec:
+  replicas: 0
   selector:
     matchLabels:
       app: rucq-backend
@@ -36,7 +37,7 @@ spec:
             - name: DB_PORT
               value: "3306"
             - name: DB_HOST
-              value: "tailscale.kmbk.tokyotech.org"
+              value: "private.mcs331.tokyotech.org"
             - name: DB_NAME
               value: "service_rucq"
             - name: DB_PASSWORD

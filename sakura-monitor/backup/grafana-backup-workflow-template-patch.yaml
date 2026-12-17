@@ -31,7 +31,7 @@ spec:
             name: keys
         env:
           - name: DB_HOST
-            value: tailscale.kmbk.tokyotech.org
+            value: private.mcs331.tokyotech.org
           - name: DB_PORT
             value: "3306"
           - name: DB_NAME

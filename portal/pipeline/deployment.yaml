@@ -3,6 +3,7 @@ kind: Deployment
 metadata:
   name: portal-pipeline
 spec:
+  replicas: 0
   selector:
     matchLabels:
       app: portal-pipeline
@@ -41,7 +42,7 @@ spec:
             - name: PORTAL_DB_DATABASE
               value: service_portal
             - name: PORTAL_DB_HOST
-              value: tailscale.kmbk.tokyotech.org
+              value: private.mcs331.tokyotech.org
             - name: PORTAL_DB_PORT
               value: "3306"
             - name: PORTAL_DB_USERNAME

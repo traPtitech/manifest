@@ -5,6 +5,7 @@ metadata:
   labels:
     app: emoine
 spec:
+  replicas: 0
   selector:
     matchLabels:
       app: emoine
@@ -30,7 +31,7 @@ spec:
             - name: "MYSQL_USERNAME"
               value: "service_emoine"
             - name: "MYSQL_HOSTNAME"
-              value: "tailscale.kmbk.tokyotech.org"
+              value: "private.mcs331.tokyotech.org"
             - name: "MYSQL_PORT"
               value: "3306"
           envFrom:
