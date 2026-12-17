@@ -3,6 +3,7 @@ kind: Deployment
 metadata:
   name: portal-pipeline
 spec:
+  replicas: 1
   selector:
     matchLabels:
       app: portal-pipeline
