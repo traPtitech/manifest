@@ -1,15 +1,14 @@
 resources:
-  - ../../monitor/grafana
+  - ../../monitor/grafana/certificate.yaml
+  - ../../monitor/grafana/ingress-route.yaml
+  - ../../monitor/grafana/service.yaml
+  - deployment.yaml
   - volume.yaml
 
 patches:
   - path: ingress-route-patch.yaml
     target:
       kind: IngressRoute
-      name: grafana
-  - path: deployment-patch.yaml
-    target:
-      kind: Deployment
       name: grafana
   - path: certificate-patch.yaml
     target:
@@ -18,7 +17,6 @@ patches:
 
 configMapGenerator:
   - name: grafana
-    behavior: replace
     files:
       - config/grafana.ini
 

@@ -4,11 +4,17 @@ metadata:
   name: grafana
 
 spec:
-  replicas: 0
+  replicas: 1
   strategy:
     type: Recreate
-    rollingUpdate: null
+  revisionHistoryLimit: 0
+  selector:
+    matchLabels:
+      app: grafana
   template:
+    metadata:
+      labels:
+        app: grafana
     spec:
       affinity:
         nodeAffinity:
@@ -20,11 +26,26 @@ spec:
                     values:
                       - sce312.tokyotech.org
               weight: 1
+      enableServiceLinks: false
+      securityContext:
+        fsGroup: 472
+        runAsGroup: 472
+        runAsNonRoot: true
+        runAsUser: 472
       tolerations:
         - key: monitor-node
           operator: Equal
           value: "true"
           effect: NoSchedule
+
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: grafana-data
+        - name: config
+          configMap:
+            name: grafana
+
       containers:
         - name: grafana
           env:
@@ -33,6 +54,18 @@ spec:
                 secretKeyRef:
                   name: grafana-secrets
                   key: db-password
+          image: grafana/grafana:13.4.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 3000
+          volumeMounts:
+            - mountPath: /var/lib/grafana
+              name: data
+            - mountPath: /etc/grafana/grafana.ini
+              name: config
+              subPath: grafana.ini
+
           resources:
             requests:
               cpu: "100m"
@@ -40,11 +73,3 @@ spec:
             limits:
               cpu: "500m"
               memory: "896Mi"
-      volumes:
-        - $patch: replace
-        - name: data
-          persistentVolumeClaim:
-            claimName: grafana-data
-        - name: config
-          configMap:
-            name: grafana
