@@ -364,7 +364,6 @@ scrape_configs:
       - targets:
           - private.iee221.tokyotech.org:9100
           - private.qall-linode.tokyotech.org:9100
-          - tailscale.kmbk.tokyotech.org:9100
           - private.mcs331.tokyotech.org:9100
     relabel_configs:
       - source_labels: [__address__]
@@ -516,8 +515,6 @@ scrape_configs:
     metrics_path: /metrics
     static_configs:
       - targets:
-          - tailscale.kmbk.tokyotech.org:9104
-          - tailscale.kmbk.tokyotech.org:19104
           - private.mcs331.tokyotech.org:9104
           - private.mcs331.tokyotech.org:19104
 
