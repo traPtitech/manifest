@@ -115,6 +115,8 @@ spec:
             exclude: true
           - path: "gitea"
             exclude: true
+          - path: "gitea-dev"
+            exclude: true
           - path: "sablier"
             exclude: true
           - path: "harbor"
