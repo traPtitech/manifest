@@ -18,7 +18,7 @@
 
 1. [services.json](services.json) に `owner/repository` をキーとして追加します。リポジトリの ID は `gh api repos/owner/repository --jq .id` で確認できます。各項目の意味は下表を参照してください。
 2. `node --test .github/image-updates/*.test.mjs` を実行します。登録した Deployment とイメージ名の一致も検証します。`node .github/image-updates/update.mjs renovate` で Renovate の除外対象を確認できます。登録したファイルとイメージの組にだけ適用されます。
-3. manifest の PR をマージしてから、サービス側の `main` に呼び出し用 workflow を追加します。実装例は [anke-to の Deploy](https://github.com/traPtitech/anke-to/blob/main/.github/workflows/deploy.yml) です。公開成功を確認し、対象外のバージョンを除いてから環境ごとのキューに入れます。呼び出すジョブには `contents: read` と `id-token: write` を付け、`with.tag` にタグを渡します。
+3. manifest の PR をマージしてから、サービス側の `main` に呼び出し用 workflow を追加します。実装例は [anke-to の Deploy](https://github.com/traPtitech/anke-to/blob/main/.github/workflows/deploy.yml) です。公開成功を確認し、対象外のバージョンを除きます。古い版の到着が遅れても新版の待機ジョブが取り消されないように、タグごとに待機枠を分けます。呼び出すジョブには `contents: read` と `id-token: write` を付け、`with.tag` にタグを渡します。
 4. サービス側の PR をマージする前に、次の手順でそのサービス専用の信頼ポリシーを追加します。新しいサービス用の認証を既存サービスと共有しません。
 
 | 項目              | 意味                                                                                                                          |
@@ -42,6 +42,8 @@
 
 ## 更新を止める・復旧する
 
-- 失敗時は呼び出し側の Deploy のログと `main` の履歴を確認します。公開済みのイメージと登録表が正しければ、原因を解消して Deploy を再実行します。同じイメージでの再実行ではコミットを増やしません。
+- 失敗時は呼び出し側の Deploy のログと `main` の履歴を確認します。目的のイメージがコミット済みなら Argo CD の同期を確認します。
+- 通信障害など、元の SHA のまま解消できる問題は復旧後に Deploy の全ジョブを再実行します。差分がなければコミットは増えません。
+- 呼び出し元のコードや固定 SHA を修正した場合、[過去の実行を再試行](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/re-run-workflows-and-jobs) しても修正版は使われません。修正後に新しく起動した Deploy で確認します。公開済みの版を個別に反映する場合は、サービスの公開条件、公開元コミット、各イメージのタグと digest を照合し、登録済みの `image` 行だけを通常の PR で更新します。[anke-to の復旧例](https://github.com/traPtitech/anke-to/blob/main/docs/deployment.md#公開済みの安定版を手動で反映する) も参照してください。
 - サービスごとに止める場合は呼び出し側の Deploy を無効にして進行中の実行をキャンセルします。全サービスの直接書き込みを止めるには、上記2つのルールから専用 App の例外を外します。
 - 反映済みの変更を戻す場合は、自動更新を止めてから対象コミットを `git revert` する通常の PR を作成します。マージ後に Argo CD の同期と稼働中のイメージを確認します。workflow の SHA を戻しても反映済みの Deployment は変わりません。
