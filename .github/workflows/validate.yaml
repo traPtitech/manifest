@@ -12,6 +12,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Test anke-to image updates
+        run: node --test .github/scripts/anke-to.test.mjs
 
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5
 
@@ -39,6 +44,36 @@ jobs:
       # ルートはディレクトリをまたいで決まるので、すべてのディレクトリのビルド結果をまとめて検査する
       - name: Check forward auth callback routes
         run: mise run check-forward-auth "$RUNNER_TEMP"/built/*.yaml
+
+  approve-anke-to:
+    needs: validate
+    if: >-
+      github.event.pull_request.user.id == 371727971 &&
+      github.actor_id == '371727971' &&
+      github.event.pull_request.head.repo.id == github.event.repository.id &&
+      github.base_ref == 'main' &&
+      (github.head_ref == 'deploy/anke-to' || github.head_ref == 'deploy/anke-to-dev')
+    permissions:
+      contents: read
+      pull-requests: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      # 検査には base のコードのみを使用する。マージコミットは Git オブジェクトとして比較する。
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+      - name: Verify the entire merge tree
+        run: |
+          git fetch --no-tags --depth=2 origin "$GITHUB_SHA"
+          node .github/scripts/anke-to.mjs review
+      - name: Approve the verified commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: gh api --method POST "repos/$GITHUB_REPOSITORY/pulls/$PR/reviews" -f event=APPROVE -f commit_id="$HEAD_SHA"
 
   approve:
     # Renovate の PR 作成・更新時に実行
