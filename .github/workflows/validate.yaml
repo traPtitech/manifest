@@ -45,36 +45,6 @@ jobs:
       - name: Check forward auth callback routes
         run: mise run check-forward-auth "$RUNNER_TEMP"/built/*.yaml
 
-  approve-images:
-    needs: validate
-    if: >-
-      github.actor == 'trap-manifest-updater[bot]' &&
-      github.event.pull_request.user.login == github.actor &&
-      github.event.pull_request.head.repo.id == github.event.repository.id &&
-      github.base_ref == 'main' &&
-      startsWith(github.head_ref, 'deploy/')
-    permissions:
-      contents: read
-      pull-requests: write
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      # 検査には base のコードのみを使用する。マージコミットは Git オブジェクトとして比較する。
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ github.event.pull_request.base.sha }}
-          persist-credentials: false
-      - name: Verify the entire merge tree
-        run: |
-          git fetch --no-tags --depth=2 origin "$GITHUB_SHA"
-          node .github/image-updates/update.mjs review
-      - name: Approve the verified commit
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR: ${{ github.event.pull_request.number }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: gh api --method POST "repos/$GITHUB_REPOSITORY/pulls/$PR/reviews" -f event=APPROVE -f commit_id="$HEAD_SHA"
-
   approve:
     # Renovate の PR 作成・更新時に実行
     if: >-

@@ -1,15 +1,12 @@
 import { execFileSync } from "node:child_process";
-import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-const updaterBotId = 371727971; // GitHub App のユーザー trap-manifest-updater[bot]
 const stable = /^v?(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 const digest = /^sha256:[0-9a-f]{64}$/;
 const read = (path) => readFileSync(path, "utf8");
-const git = (...args) =>
-  execFileSync("git", args, { encoding: "utf8" }).trimEnd();
 
-// 更新と承認で同じ登録表を使う。ディレクトリは更新 PR のブランチ名にも使う。
+// 複数のサービスから同じディレクトリを更新できないようにする。
 export function loadServices(services) {
   const directories = new Set();
   const registered = {};
@@ -110,15 +107,19 @@ export async function imageDigest(image, tag, request = fetch) {
 
 function imageLine(yaml, image) {
   const prefix = "image: " + image + ":";
-  const lines = yaml
-    .split("\n")
-    .filter((line) => line.trimStart().startsWith(prefix));
-  if (lines.length !== 1) throw Error("Expected one image for " + image);
-  const line = lines[0];
+  const lines = yaml.split("\n");
+  const matches = lines.flatMap((line, i) =>
+    line.trimStart().startsWith(prefix) ? [i] : [],
+  );
+  if (matches.length !== 1) throw Error("Expected one image for " + image);
+  const line = lines[matches[0]];
   const value = line.trimStart().slice(prefix.length);
   return {
     value,
-    replace: (next) => yaml.replace(line, line.slice(0, -value.length) + next),
+    replace(next) {
+      lines[matches[0]] = line.slice(0, -value.length) + next;
+      return lines.join("\n");
+    },
   };
 }
 
@@ -163,83 +164,134 @@ export async function changes(target, tag, readFile, lookup = imageDigest) {
   return updates;
 }
 
-function write(updates) {
-  for (const [path, contents] of Object.entries(updates))
-    writeFileSync(path, contents);
+const catalog = ".github/image-updates/services.json";
+
+// 実行するコードは固定 SHA のまま、登録表と Deployment は同じ main の Git オブジェクトから読む。
+function snapshot() {
+  const git = (...args) => execFileSync("git", args, { encoding: "utf8" });
+  git(
+    "fetch",
+    "--quiet",
+    "--no-tags",
+    "--depth=1",
+    "origin",
+    "refs/heads/main",
+  );
+  const head = git("rev-parse", "FETCH_HEAD").trim();
+  return {
+    head,
+    read(path) {
+      if (!git("ls-tree", head, "--", path).startsWith("100644 blob "))
+        throw Error("Expected regular file: " + path);
+      return git("show", head + ":" + path);
+    },
+  };
 }
 
-function reviewTarget(services, branch) {
-  for (const { development, production } of Object.values(services)) {
-    for (const target of [development, production].filter(Boolean)) {
-      if (branch === "deploy/" + target.directory) return target;
+function tagCommit(repo, tag) {
+  const ref = "repos/" + repo + "/commits/refs/tags/" + tag;
+  return execFileSync("gh", ["api", ref, "--jq", ".sha"], {
+    encoding: "utf8",
+  }).trim();
+}
+
+export async function planUpdate(
+  { head, read },
+  event,
+  tag,
+  api = { tagCommit },
+) {
+  const services = loadServices(JSON.parse(read(catalog)));
+  const target = selectTarget(services, event, tag);
+  const repo = event.repository.full_name;
+  if (!target.tag && api.tagCommit(repo, tag) !== event.workflow_run.head_sha)
+    throw Error("Tag does not match the published commit");
+
+  // 作業ツリーのファイルは取り込まない。変更した登録済みのファイルだけを送る。
+  const updates = await changes(target, tag, read, api.lookup);
+  const additions = Object.entries(updates).map(([path, yaml]) => ({
+    path,
+    contents: Buffer.from(yaml).toString("base64"),
+  }));
+  if (!additions.length) return null;
+  return {
+    branch: {
+      repositoryNameWithOwner: "traPtitech/manifest",
+      branchName: "main",
+    },
+    expectedHeadOid: head,
+    message: {
+      headline: "chore(" + target.directory + "): update images to " + tag,
+      body:
+        "https://github.com/" + repo + "/actions/runs/" + event.workflow_run.id,
+    },
+    fileChanges: { additions },
+  };
+}
+
+export async function createCommit(input, token, request = fetch) {
+  if (!token) throw Error("Missing GitHub App token");
+  const response = await request("https://api.github.com/graphql", {
+    method: "POST",
+    headers: {
+      Authorization: "Bearer " + token,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      query: `mutation($input: CreateCommitOnBranchInput!) {
+        createCommitOnBranch(input: $input) { commit { url } }
+      }`,
+      variables: { input },
+    }),
+  });
+  if (!response.ok) throw Error("GitHub: " + response.status);
+  const { data, errors } = await response.json();
+  if (errors?.length) throw Error(errors[0].message);
+  const url = data?.createCommitOnBranch?.commit?.url;
+  if (!url) throw Error("Missing commit URL");
+  return url;
+}
+
+export async function publish(plan, send) {
+  let update = await plan();
+  for (let attempt = 1; update; attempt++) {
+    try {
+      return await send(update);
+    } catch (error) {
+      // 同時に別の変更が入ったときだけ最新の main から作り直す。
+      if (attempt >= 3) throw error;
+      const previous = update.expectedHeadOid;
+      update = await plan();
+      if (update?.expectedHeadOid === previous) throw error;
     }
   }
-  throw Error("Unexpected branch");
-}
-
-// PR のコードは実行しない。base に許可した変更だけを適用し、マージ結果のツリー全体と照合する。
-export async function verifyTree(services, pr, merge, lookup = imageDigest) {
-  if (
-    pr.user.id !== updaterBotId ||
-    pr.head.repo.id !== pr.base.repo.id ||
-    pr.base.ref !== "main" ||
-    git("rev-parse", "HEAD") !== pr.base.sha ||
-    git("rev-parse", merge + "^1") !== pr.base.sha ||
-    git("rev-parse", merge + "^2") !== pr.head.sha
-  )
-    throw Error("Unexpected PR or merge parents");
-
-  const target = reviewTarget(services, pr.head.ref);
-  const [file, image] = Object.entries(target.images)[0];
-  const tag =
-    target.tag ??
-    imageLine(git("show", merge + ":" + target.directory + "/" + file), image)
-      .value;
-  const updates = await changes(target, tag, read, lookup);
-  if (!Object.keys(updates).length) throw Error("No eligible image update");
-  write(updates);
-  git("add", "--", ...Object.keys(updates));
-  if (git("write-tree") !== git("rev-parse", merge + "^{tree}"))
-    throw Error("Unexpected changes in PR");
 }
 
 async function main() {
-  const services = loadServices(
-    JSON.parse(read(".github/image-updates/services.json")),
-  );
-  if (process.argv[2] === "renovate") {
+  const command = process.argv[2];
+  if (command === "renovate") {
+    const services = loadServices(JSON.parse(read(catalog)));
     console.log(JSON.stringify({ packageRules: renovateRules(services) }));
     return;
   }
   const event = JSON.parse(read(process.env.GITHUB_EVENT_PATH));
-  if (process.argv[2] === "review")
-    return verifyTree(services, event.pull_request, process.env.GITHUB_SHA);
-
-  const tag = process.env.IMAGE_TAG;
-  const target = selectTarget(services, event, tag);
-  if (!target.tag) {
-    const ref =
-      "repos/" + event.repository.full_name + "/commits/refs/tags/" + tag;
-    const commit = execFileSync("gh", ["api", ref, "--jq", ".sha"], {
-      encoding: "utf8",
-    }).trim();
-    if (commit !== event.workflow_run.head_sha)
-      throw Error("Tag does not match the published commit");
+  const plan = () => planUpdate(snapshot(), event, process.env.IMAGE_TAG);
+  if (command === "check") {
+    if (await plan())
+      appendFileSync(process.env.GITHUB_OUTPUT, "changed=true\n");
+    else console.log("Images already current");
+    return;
   }
-  const updates = await changes(target, tag, read);
-  const files = Object.keys(updates);
-  if (!files.length) return console.log("Images already current:", tag);
-  write(updates);
-  appendFileSync(
-    process.env.GITHUB_OUTPUT,
-    "directory=" +
-      target.directory +
-      "\ntag=" +
-      tag +
-      "\nfiles<<FILES\n" +
-      files.join("\n") +
-      "\nFILES\n",
+  if (command !== "push") throw Error("Unknown command");
+  const url = await publish(plan, (input) =>
+    createCommit(input, process.env.APP_TOKEN),
   );
+  console.log(url ?? "Images already current");
+  if (url && process.env.GITHUB_STEP_SUMMARY)
+    appendFileSync(
+      process.env.GITHUB_STEP_SUMMARY,
+      "[manifest の更新コミット](" + url + ")\n",
+    );
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) await main();

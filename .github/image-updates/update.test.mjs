@@ -1,21 +1,14 @@
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
-import {
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs";
-import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import {
   loadServices,
   selectTarget,
   changes,
   imageDigest,
-  verifyTree,
+  planUpdate,
+  publish,
+  createCommit,
   renovateRules,
 } from "./update.mjs";
 
@@ -44,6 +37,7 @@ const release = {
   repository: { full_name: "example/forms", id: 1 },
   workflow_run: {
     head_repository: { id: 1 },
+    id: 1234,
     head_sha: sha,
     path: sample["example/forms"].publishWorkflow,
     conclusion: "success",
@@ -227,74 +221,149 @@ test("曖昧なイメージ指定と不正なレジストリ応答を拒否す�
   );
 });
 
-test("自動承認は専用 App が作った PR の検査済み SHA とマージ結果に限定する", async (t) => {
-  const cwd = process.cwd();
-  const repo = mkdtempSync(join(tmpdir(), "manifest-test-"));
-  process.chdir(repo);
-  t.after(() => {
-    process.chdir(cwd);
-    rmSync(repo, { recursive: true, force: true });
+const snapshot = (head, overrides = {}) => ({
+  head,
+  read(path) {
+    if (path === ".github/image-updates/services.json")
+      return JSON.stringify(sample);
+    return overrides[path] ?? read(path);
+  },
+});
+const api = { lookup, tagCommit: () => sha };
+const base = "b".repeat(40);
+const newer = "c".repeat(40);
+
+test("登録したファイルの image 行だけを、1回の main 更新にまとめる", async () => {
+  const comment = "# " + files["forms/api.yaml"].split("\n")[1] + "\n";
+  const before = comment + files["forms/api.yaml"] + "replicas: 3\n";
+  const input = await planUpdate(
+    snapshot(base, { "forms/api.yaml": before }),
+    release,
+    tag,
+    api,
+  );
+  assert.deepEqual(input.branch, {
+    repositoryNameWithOwner: "traPtitech/manifest",
+    branchName: "main",
   });
-  const git = (...args) =>
-    execFileSync("git", args, { encoding: "utf8" }).trim();
-  git("init", "-q", "-b", "main");
-  git("config", "user.name", "Test");
-  git("config", "user.email", "test@example.org");
-  git("config", "commit.gpgsign", "false");
-  function tree(contents) {
-    for (const [path, value] of Object.entries(contents)) {
-      mkdirSync(dirname(path), { recursive: true });
-      writeFileSync(path, value);
-    }
-    git("add", "-A");
-    return git("write-tree");
-  }
-  const base = git("commit-tree", tree(files), "-m", "base");
-  const check = (contents, options = {}) => {
-    git("reset", "--hard", base);
-    const next = tree(contents);
-    const head = git("commit-tree", next, "-p", base, "-m", "update");
-    const merge = git(
-      "commit-tree",
-      next,
-      "-p",
-      base,
-      "-p",
-      head,
-      "-m",
-      "merge",
-    );
-    git("reset", "--hard", base);
-    const manifest = { id: 123 };
-    const updater = { id: 371727971, login: "trap-manifest-updater[bot]" };
-    const pull_request = {
-      base: { sha: base, ref: "main", repo: manifest },
-      head: {
-        sha: options.sha ?? head,
-        ref: options.ref ?? "deploy/forms",
-        repo: options.repo ?? manifest,
-      },
-      user: { ...updater, id: options.id ?? updater.id },
-    };
-    return verifyTree(services, pull_request, merge, lookup);
+  assert.equal(input.expectedHeadOid, base);
+  assert.match(input.message.body, /example\/forms\/actions\/runs\/1234/);
+  assert.deepEqual(Object.keys(input.fileChanges), ["additions"]);
+  const decoded = Object.fromEntries(
+    input.fileChanges.additions.map(({ path, contents }) => [
+      path,
+      Buffer.from(contents, "base64").toString(),
+    ]),
+  );
+  assert.deepEqual(decoded, {
+    "forms/api.yaml": comment + line("api", tag) + "replicas: 3\n",
+    "forms/ui.yaml": line("ui", tag),
+  });
+  const update = await planUpdate(snapshot(base), release, "main", { lookup });
+  assert.deepEqual(
+    update.fileChanges.additions.map((f) => f.path),
+    ["forms-dev/api.yaml"],
+  );
+});
+
+test("公開コミットが異なるタグを拒否し、差分がないときは書き込まない", async () => {
+  await assert.rejects(
+    planUpdate(snapshot(base), release, tag, {
+      ...api,
+      tagCommit: () => newer,
+    }),
+    /commit/,
+  );
+  const current = snapshot(base, {
+    "forms-dev/api.yaml": line("api", "main@" + digest),
+  });
+  await publish(
+    () => planUpdate(current, release, "main", api),
+    () => assert.fail("unexpected commit"),
+  );
+});
+
+test("main が進んだら最新の内容を読み直し、別の変更を残す", async () => {
+  const states = [
+    snapshot(base),
+    snapshot(newer, {
+      "forms/api.yaml": files["forms/api.yaml"] + "replicas: 5\n",
+    }),
+  ];
+  const heads = [];
+  const result = await publish(
+    () => planUpdate(states.shift(), release, tag, api),
+    async (input) => {
+      heads.push(input.expectedHeadOid);
+      if (heads.length === 1) throw Error("stale head");
+      const apiFile = input.fileChanges.additions.find(
+        (f) => f.path === "forms/api.yaml",
+      );
+      assert.match(
+        Buffer.from(apiFile.contents, "base64").toString(),
+        /replicas: 5/,
+      );
+      return "committed";
+    },
+  );
+  assert.deepEqual(heads, [base, newer]);
+  assert.equal(result, "committed");
+});
+
+test("競合相手の新しいリリースを戻さず、同じベースでエラーを繰り返さない", async () => {
+  const states = [
+    snapshot(base),
+    snapshot(newer, {
+      "forms/api.yaml": line("api", "v4.0.0"),
+      "forms/ui.yaml": line("ui", "v4.0.0"),
+    }),
+  ];
+  let calls = 0;
+  const failed = async () => {
+    calls++;
+    throw Error("rejected");
   };
-  const update = await changes(prod, tag, read, lookup);
-  await check(update);
-  await check(await changes(dev, "main", read, lookup), {
-    ref: "deploy/forms-dev",
-  });
-  for (const [extra, options, reason] of [
-    [{ "wiki/deployment.yml": line("wiki", tag) }, {}, /Unexpected changes/],
-    [{ "forms/ui.yaml": files["forms/ui.yaml"] }, {}, /Unexpected changes/],
-    [
-      { "forms/api.yaml": update["forms/api.yaml"] + "other: value\n" },
-      {},
-      /Unexpected changes/,
-    ],
-    [{}, { id: 1 }, /Unexpected PR/],
-    [{}, { sha }, /Unexpected PR/],
-    [{}, { repo: { id: 2 } }, /Unexpected PR/],
-    [{}, { ref: "deploy/other" }, /Unexpected branch/],
-  ])
-    await assert.rejects(check({ ...update, ...extra }, options), reason);
+  await publish(() => planUpdate(states.shift(), release, tag, api), failed);
+  assert.equal(calls, 1);
+  await assert.rejects(
+    publish(() => planUpdate(snapshot(base), release, tag, api), failed),
+    /rejected/,
+  );
+  assert.equal(calls, 2);
+  let version = 0;
+  await assert.rejects(
+    publish(
+      () =>
+        planUpdate(snapshot(String(++version).repeat(40)), release, tag, api),
+      failed,
+    ),
+    /rejected/,
+  );
+  assert.equal(calls, 5);
+});
+
+test("GraphQL で親 SHA を指定し、HTTP 200 でもエラーを見逃さない", async () => {
+  const input = await planUpdate(snapshot(base), release, tag, api);
+  const committed = "https://github.com/traPtitech/manifest/commit/" + newer;
+  const request = async (url, options) => {
+    assert.equal(url, "https://api.github.com/graphql");
+    assert.equal(options.method, "POST");
+    assert.equal(options.headers.Authorization, "Bearer test-token");
+    const { query, variables } = JSON.parse(options.body);
+    assert.match(query, /createCommitOnBranch/);
+    assert.deepEqual(variables, { input });
+    return Response.json({
+      data: { createCommitOnBranch: { commit: { url: committed } } },
+    });
+  };
+  assert.equal(await createCommit(input, "test-token", request), committed);
+  for (const response of [
+    Response.json({ errors: [{ message: "rejected" }] }),
+    new Response(null, { status: 403 }),
+    Response.json({ data: {} }),
+  ]) {
+    await assert.rejects(
+      createCommit(input, "test-token", async () => response),
+    );
+  }
 });

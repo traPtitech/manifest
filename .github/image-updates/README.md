@@ -1,11 +1,18 @@
 # サービスのイメージ更新
 
-サービス側の公開 workflow が成功すると、そのリポジトリの `main` 上で動く `workflow_run` が [update-images.yaml](../workflows/update-images.yaml) を呼びます。受け付ける入力は公開したタグ1つです。呼び出し元のリポジトリ名、数値 ID、公開 workflow のパスから [登録表](services.json) の項目を決めます。更新先、イメージ名、PR ブランチはサービス側から指定できません。
+サービス側の公開 workflow が成功すると、そのリポジトリの `main` 上で動く `workflow_run` が [update-images.yaml](../workflows/update-images.yaml) を呼びます。受け付ける入力は公開したタグ1つです。呼び出し元のリポジトリ名、数値 ID、公開 workflow のパスから [登録表](services.json) の項目を決めます。呼び出し元は更新先やイメージ名を指定できません。
 
 - 開発環境では、登録した固定タグの最新 digest を公開 GHCR で照合し、変わったファイルだけを更新します。
-- 本番では、安定版タグが公開元のコミットを指すこと、全イメージが公開済みであること、現在より新しいバージョンであることを確認します。タグは `v1.2.3` または `1.2.3` 形式です。すべてを1件の PR で更新します。
+- 本番では、安定版タグが公開元のコミットを指すこと、全イメージが公開済みであること、現在より新しいバージョンであることを確認します。タグは `v1.2.3` または `1.2.3` 形式です。全イメージを同じタグに揃えます。
 
-更新用の GitHub App は `trap-manifest-updater` です。インストール先は `traPtitech/manifest` のみで、Contents と Pull requests の読み書き、Metadata の読み取りを許可します。App の秘密鍵や PAT は使いません。差分があるときだけ OIDC で短命のトークンを取得します。
+差分があるときだけ、専用 GitHub App `trap-manifest-updater` が `main` に直接1コミットを作成します。更新用の PR は作成しません。Argo CD が `main` を同期します。[コミット履歴](https://github.com/traPtitech/manifest/commits/main/) からイメージを公開した Actions の実行にたどれます。
+
+## 書き込み権限と検証
+
+- [App のインストール先](https://github.com/organizations/traPtitech/settings/installations/195511458) は `traPtitech/manifest` のみです。Contents の読み書きと Metadata の読み取りを許可し、OIDC で短命のトークンを取得します。秘密鍵や PAT は使いません。
+- この App には `main` の [プルリクエスト必須](https://github.com/traPtitech/manifest/settings/rules/26461994) と [重要Actions必須](https://github.com/traPtitech/manifest/settings/rules/26461993) の例外 (`Always allow`) を設定します。ブランチ削除と強制 push の禁止は適用されます。
+- 例外は `main` 全体に及びます。OIDC で実行できる workflow を限定し、[固定したコード](update.mjs) が登録表にある通常ファイルの `image` 行だけを書き換えます。公開元のコードや成果物は実行しません。
+- GitHub の `createCommitOnBranch` に、登録表と Deployment を読んだコミットを `expectedHeadOid` として指定します。先に別の更新が入った場合は最新の `main` から検証し直します。書き込みは初回を含め最大3回です。
 
 ## サービスを追加する
 
@@ -29,10 +36,12 @@
 1. **manifest 側**で workflow とスクリプトを検証し、レビュー済みの変更をマージします。`git fetch origin main` と `git rev-parse origin/main` で変更を含む40桁の SHA を取得します。
 2. **App 側**で旧ポリシーを残し、サービスごとに新ポリシーを追加します。Repository は呼び出し元のリポジトリ、Workflow file はその呼び出し用ファイル (例 `.github/workflows/deploy.yml`)、Branch は `main`、Trigger events は `workflow_run` のみです。追加条件は `runner_environment` が `github-hosted`、`job_workflow_ref` が `traPtitech/manifest/.github/workflows/update-images.yaml@<新しいSHA>` と完全一致するよう設定します。
 3. **各サービス側**で `uses` を同じ値に変更し、PR をマージします。[anke-to 側の更新・復旧手順](https://github.com/traPtitech/anke-to/blob/main/docs/deployment.md) も参照してください。
-4. **動作確認**として、開発用イメージに差分がある実行で `deploy/<directory>` の PR 作成、Validate、自動承認、マージを確認します。旧 SHA での実行が終了してから旧ポリシーを削除します。差分がない実行では認証は確認できません。
+4. **動作確認**として、差分のある開発用の更新で、呼び出し元の Deploy が出力したコミット URL、更新した `image` 行、Argo CD の同期を確認します。差分がない場合は認証を省きます。新 SHA での書き込みが成功し、旧 SHA での実行が終了してから旧ポリシーを削除します。
 
 切り戻す場合は旧ポリシーを有効にしてから、対象サービスの `uses` を旧 SHA に戻します。新 SHA の実行がすべて終了したら不要なポリシーを削除します。
 
-## 自動承認に失敗したとき
+## 更新を止める・復旧する
 
-[Validate](../workflows/validate.yaml) は専用 App の PR だけを対象に、base で期待する変更を生成し、GitHub のマージ結果のツリー全体と照合します。別サービスのファイル、イメージ以外の変更、未公開のイメージがある場合は承認しません。公開元の実行ログ、登録表、PR の差分を確認し、原因を解消してからサービス側の Deploy を再実行します。
+- 失敗時は呼び出し側の Deploy のログと `main` の履歴を確認します。公開済みのイメージと登録表が正しければ、原因を解消して Deploy を再実行します。同じイメージでの再実行ではコミットを増やしません。
+- サービスごとに止める場合は呼び出し側の Deploy を無効にして進行中の実行をキャンセルします。全サービスの直接書き込みを止めるには、上記2つのルールから専用 App の例外を外します。
+- 反映済みの変更を戻す場合は、自動更新を止めてから対象コミットを `git revert` する通常の PR を作成します。マージ後に Argo CD の同期と稼働中のイメージを確認します。workflow の SHA を戻しても反映済みの Deployment は変わりません。
