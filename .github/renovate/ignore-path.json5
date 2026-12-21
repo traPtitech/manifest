@@ -11,19 +11,4 @@
     "**/__fixtures__/**",
     ".common/**",
   ],
-  packageRules: [
-    {
-      description: "anke-to のイメージは公開後に update-anke-to.yaml が更新する",
-      matchManagers: ["kubernetes"],
-      matchFileNames: [
-        "anke-to/*-deployment.yaml",
-        "anke-to-dev/*-deployment.yaml",
-      ],
-      matchPackageNames: [
-        "ghcr.io/traptitech/anke-to",
-        "ghcr.io/traptitech/anke-to-ui",
-      ],
-      enabled: false,
-    },
-  ],
 }

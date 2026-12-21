@@ -80,6 +80,12 @@ jobs:
           tar -xzf "cache-download/$cache_archive" -C "$cache_dir"
           sudo chown -R 12021:0 /tmp/renovate/
 
+      - name: Exclude images updated by the deployment workflow
+        id: images
+        run: |
+          config=$(node .github/image-updates/update.mjs renovate)
+          echo "config=$config" >> "$GITHUB_OUTPUT"
+
       - name: Renovate
         uses: renovatebot/github-action@cd01a7e29b5091242878d716318b19d554f7ee30 # v48.0.3
         with:
@@ -89,6 +95,7 @@ jobs:
           configurationFile: "${{ env.RENOVATE_CONFIG_FILE }}"
           token: "${{ steps.generate-token.outputs.token }}"
         env:
+          RENOVATE_CONFIG: ${{ steps.images.outputs.config }}
           RENOVATE_GITHUB_PAT: "${{ secrets.GHCR_PAT }}"
           RENOVATE_REPOSITORY_CACHE: ${{ github.event.inputs.repoCache || 'enabled' }}
 

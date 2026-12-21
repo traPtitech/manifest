@@ -1,17 +1,21 @@
-name: Update anke-to images
+name: Update deployment images
 
 on:
   workflow_call:
+    inputs:
+      tag:
+        description: 公開した開発用タグまたは安定版タグ
+        required: true
+        type: string
 
 permissions: {}
 
 jobs:
   update:
     if: >-
-      github.repository_id == '196854825' &&
       github.event_name == 'workflow_run' && github.ref == 'refs/heads/main' &&
       github.event.workflow_run.conclusion == 'success'
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       contents: read
@@ -23,7 +27,7 @@ jobs:
           repository: traPtitech/manifest
           ref: ${{ job.workflow_sha }}
           path: tools
-          sparse-checkout: .github/scripts
+          sparse-checkout: .github/image-updates
           persist-credentials: false
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -38,14 +42,15 @@ jobs:
         working-directory: manifest
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node ../tools/.github/scripts/anke-to.mjs update
+          IMAGE_TAG: ${{ inputs.tag }}
+        run: node ../tools/.github/image-updates/update.mjs update
 
       - name: Authenticate as trap-manifest-updater
         if: steps.images.outputs.directory != ''
         id: app
         uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
-          client-id: Iv23li5aAXAPOWuSrwGl
+          client-id: Iv23li5aAXAPOWuSrwGl # GitHub App: trap-manifest-updater
           owner: traPtitech
           repositories: manifest
           permission-contents: write
@@ -61,13 +66,11 @@ jobs:
           base: main
           branch: deploy/${{ steps.images.outputs.directory }}
           sign-commits: true
-          add-paths: |
-            ${{ steps.images.outputs.directory }}/server-deployment.yaml
-            ${{ steps.images.outputs.directory }}/client-deployment.yaml
+          add-paths: ${{ steps.images.outputs.files }}
           title: "chore(${{ steps.images.outputs.directory }}): update images to ${{ steps.images.outputs.tag }}"
           commit-message: "chore(${{ steps.images.outputs.directory }}): update images to ${{ steps.images.outputs.tag }}"
           body: |
-            [anke-to のイメージ公開](https://github.com/traPtitech/anke-to/actions/runs/${{ github.event.workflow_run.id }}) に伴う自動更新です。
+            [${{ github.repository }} のイメージ公開](https://github.com/${{ github.repository }}/actions/runs/${{ github.event.workflow_run.id }}) に伴う自動更新です。
 
       - name: Merge after validation and approval
         if: steps.pr.outputs.pull-request-number != ''

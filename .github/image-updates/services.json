@@ -1,0 +1,12 @@
+{
+  "traPtitech/anke-to": {
+    "repositoryId": 196854825,
+    "publishWorkflow": ".github/workflows/release.yml",
+    "development": { "directory": "anke-to-dev", "tag": "main" },
+    "production": { "directory": "anke-to" },
+    "images": {
+      "server-deployment.yaml": "ghcr.io/traptitech/anke-to",
+      "client-deployment.yaml": "ghcr.io/traptitech/anke-to-ui"
+    }
+  }
+}

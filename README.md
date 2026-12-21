@@ -18,18 +18,9 @@ mainブランチへの変更は、ArgoCDによって自動的に本番環境へ�
   - `sakura-*`のアプリは自動で追加（ConoHaからは除外される）
   - その他は移行次第順次追加
 
-## anke-to のイメージ更新
+## サービスのイメージ更新
 
-[anke-to の Deploy](https://github.com/traPtitech/anke-to/blob/main/.github/workflows/deploy.yml) がイメージ公開後に [再利用 workflow](.github/workflows/update-anke-to.yaml) を呼びます。開発環境では GHCR の `main` の digest、本番では手動リリースまたは直接 push した最新の安定版タグを使います。導入前の `v3.6.1` 以前とプレリリースは対象外です。
-
-専用 App `trap-manifest-updater` が `deploy/anke-to-dev` または `deploy/anke-to` から更新 PR を作ります。Validate が成功し、マージ結果が許可したイメージ更新だけと一致した場合にそのコミットを自動承認します。失敗時は Deploy と更新 PR の検査結果を確認し、原因を解消してから Deploy を再実行します。
-
-App のインストール先はこのリポジトリだけです。Contents と Pull requests に書き込みを許可し、[Workload federation](https://github.com/organizations/traPtitech/settings/apps/trap-manifest-updater/workload_federation_policies) で認証します。秘密鍵は使いません。
-
-再利用 workflow や更新処理の変更を反映するときは、`node --test .github/scripts/anke-to.test.mjs` で検査し、レビュー済みコミットの SHA を次の2か所で揃えます。
-
-1. App の信頼ポリシーを追加します。呼び出し元は `traPtitech/anke-to` の `main` の `.github/workflows/deploy.yml`、イベントは `workflow_run` のみ、`runner_environment` は `github-hosted`、`job_workflow_ref` は `traPtitech/manifest/.github/workflows/update-anke-to.yaml@<SHA>` と完全一致させます。
-2. anke-to の Deploy の `uses` を同じ SHA に更新します。正常な反映を確認したら旧ポリシーを削除します。
+イメージ公開後に [再利用 workflow](.github/workflows/update-images.yaml) で Deployment の更新 PR を作成できます。[サービスの登録、OIDC と固定 SHA の更新・切り戻し手順](.github/image-updates/README.md) を参照してください。
 
 ## 開発環境
 

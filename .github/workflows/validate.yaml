@@ -15,8 +15,8 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Test anke-to image updates
-        run: node --test .github/scripts/anke-to.test.mjs
+      - name: Test deployment image updates
+        run: node --test .github/image-updates/*.test.mjs
 
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5
 
@@ -45,18 +45,18 @@ jobs:
       - name: Check forward auth callback routes
         run: mise run check-forward-auth "$RUNNER_TEMP"/built/*.yaml
 
-  approve-anke-to:
+  approve-images:
     needs: validate
     if: >-
-      github.event.pull_request.user.id == 371727971 &&
-      github.actor_id == '371727971' &&
+      github.actor == 'trap-manifest-updater[bot]' &&
+      github.event.pull_request.user.login == github.actor &&
       github.event.pull_request.head.repo.id == github.event.repository.id &&
       github.base_ref == 'main' &&
-      (github.head_ref == 'deploy/anke-to' || github.head_ref == 'deploy/anke-to-dev')
+      startsWith(github.head_ref, 'deploy/')
     permissions:
       contents: read
       pull-requests: write
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       # 検査には base のコードのみを使用する。マージコミットは Git オブジェクトとして比較する。
@@ -67,7 +67,7 @@ jobs:
       - name: Verify the entire merge tree
         run: |
           git fetch --no-tags --depth=2 origin "$GITHUB_SHA"
-          node .github/scripts/anke-to.mjs review
+          node .github/image-updates/update.mjs review
       - name: Approve the verified commit
         env:
           GH_TOKEN: ${{ github.token }}
