@@ -1,5 +1,8 @@
 # https://gitea.com/gitea/runner/src/branch/main/internal/pkg/config/config.example.yaml
 
+runner:
+  capacity: 4
+
 kubernetes:
   pod_template:
     spec:
@@ -20,5 +23,5 @@ kubernetes:
               cpu: "10m"
               memory: "128Mi"
             limits:
-              cpu: "500m"
-              memory: "1Gi"
+              cpu: "2"
+              memory: "2Gi"
