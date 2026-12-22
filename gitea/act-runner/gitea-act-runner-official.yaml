@@ -112,8 +112,8 @@ spec:
               cpu: "10m"
               memory: "64Mi"
             limits:
-              cpu: "500m"
-              memory: "128Mi"
+              cpu: "1"
+              memory: "512Mi"
   volumeClaimTemplates:
     - apiVersion: v1
       kind: PersistentVolumeClaim
