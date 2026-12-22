@@ -51,6 +51,8 @@ spec:
                 name: litellm-master-key
             - secretRef:
                 name: litellm-fireworks-api-key
+            - secretRef:
+                name: litellm-gemini-api-key
           args:
             - "--config"
             - "/app/config.yaml"
