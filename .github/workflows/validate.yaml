@@ -36,9 +36,11 @@ jobs:
         run: |
           set -o pipefail
           mkdir -p "$RUNNER_TEMP/built"
-          for DIR in ./*/; do
+          for DIR in ./*/ ./knoq/overlays/{dev,prod}/; do
             echo "Validating $DIR"
-            mise run dry-run build "$DIR" | tee "$RUNNER_TEMP/built/$(basename "$DIR").yaml" | mise run check
+            target=${DIR#./}
+            target=${target%/}
+            mise run dry-run build "$DIR" | tee "$RUNNER_TEMP/built/${target//\//_}.yaml" | mise run check
           done
 
       # ルートはディレクトリをまたいで決まるので、すべてのディレクトリのビルド結果をまとめて検査する

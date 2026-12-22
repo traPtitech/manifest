@@ -54,8 +54,12 @@ for dir in "$@"; do
   mise run build "$CURRENT_DIR" > "$AFTER_TMP"
 
   echo >&2 "==> [$DIR] Building at ${TARGET} ..."
-  if [ -d "$WORKTREE_DIR/$DIR" ]; then
-    BEFORE_DIR="$(cd "$WORKTREE_DIR/$DIR";pwd)"
+  BEFORE_DIR="$WORKTREE_DIR/$DIR"
+  # knoq-dev was moved without changing its Application or namespace.
+  if [ "$DIR" = knoq/overlays/dev ] && [ ! -d "$BEFORE_DIR" ]; then
+    BEFORE_DIR="$WORKTREE_DIR/knoq-dev"
+  fi
+  if [ -d "$BEFORE_DIR" ]; then
     # Copy ./charts directory (if any) in current directory to avoid downloading twice
     if [ -d "$CURRENT_DIR/charts" ]; then
       cp -r "$CURRENT_DIR/charts" "$BEFORE_DIR/charts"
