@@ -142,3 +142,14 @@ spec:
         automated:
           prune: true
           selfHeal: true
+
+  # 旧 knoq の backend が停止してから knoq-prod を手動同期する。
+  templatePatch: |
+    {{- if eq .path.path "knoq/overlays/prod" }}
+    spec:
+      syncPolicy:
+        automated:
+          enabled: false
+    {{- else }}
+    {}
+    {{- end }}
