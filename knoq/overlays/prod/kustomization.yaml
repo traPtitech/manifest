@@ -4,7 +4,6 @@ resources:
 
 namespace: knoq-prod
 
-# 旧 knoq の Pod が停止したことを確認してから手動同期する。
 replicas:
   - name: knoq-backend
     count: 1
