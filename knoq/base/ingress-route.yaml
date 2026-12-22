@@ -1,0 +1,9 @@
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: knoq
+spec:
+  entryPoints:
+    - websecure
+  tls:
+    secretName: knoq-tls

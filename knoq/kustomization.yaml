@@ -8,6 +8,4 @@ resources:
   - frontend-service.yaml
   - ingress-route.yaml
   - certificate.yaml
-
-generators:
-  - ksops.yaml
+  - overlays/prod/secret-generator

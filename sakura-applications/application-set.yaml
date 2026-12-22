@@ -70,7 +70,8 @@ spec:
 
           # knoQ
           - path: "knoq"
-          - path: "knoq-dev"
+          - path: "knoq/overlays/prod"
+          - path: "knoq/overlays/dev"
           - path: "preview-knoq"
 
           # traP collection
@@ -119,12 +120,15 @@ spec:
 
           # Vaultwarden
           - path: "vaultwarden"
+        values:
+          appName: '{{ if eq (dir .path.path) "knoq/overlays" }}knoq-{{ .path.basename }}{{ else }}{{ .path.basename }}{{ end }}'
+
   template:
     metadata:
-      name: "{{.path.basename}}"
+      name: "{{.values.appName}}"
     spec:
       destination:
-        namespace: "{{.path.basename}}"
+        namespace: "{{.values.appName}}"
         server: https://kubernetes.default.svc
       project: default
       source:

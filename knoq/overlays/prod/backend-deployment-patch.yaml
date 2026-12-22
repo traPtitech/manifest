@@ -1,7 +1,7 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: knoq-frontend
+  name: knoq-backend
 spec:
   template:
     spec:
@@ -13,16 +13,21 @@ spec:
                   - key: kubernetes.io/hostname
                     operator: In
                     values:
-                      - eee101.tokyotech.org
+                      - las211.tokyotech.org
               weight: 1
 
       containers:
-        - name: knoq-frontend
-          image: ghcr.io/traptitech/knoq-ui-v1:master@sha256:b50fd17e208a2160e7ed579462646337c089a8dc240e9638bc16758bf2cc8a6c
+        - name: knoq-backend
+          image: ghcr.io/traptitech/knoq:2.5.16
           resources:
             requests:
-              cpu: "10m"
-              memory: "32Mi"
-            limits:
               cpu: "100m"
               memory: "128Mi"
+            limits:
+              cpu: "1"
+              memory: "512Mi"
+          env:
+            - name: MARIADB_DATABASE
+              value: "service_knoq"
+            - name: ORIGIN
+              value: "https://knoq.trap.jp"
