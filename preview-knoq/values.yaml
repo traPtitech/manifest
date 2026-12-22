@@ -20,8 +20,8 @@ backend:
   matcher: PathPrefix(`/api`)
   service:
     kind: Service
-    namespace: 'knoq{{ if eq . "dev" }}-dev{{ end }}'
-    name: knoq-preview
+    namespace: "knoq-{{ . }}"
+    name: '{{ if eq . "dev" }}knoq-preview{{ else }}knoq-backend{{ end }}'
     port: 3000
     scheme: http
     weight: 1

@@ -4,12 +4,12 @@ resources:
 
 namespace: knoq-prod
 
-# 切り替えまで新環境の Pod は起動しない。
+# 旧 knoq の Pod が停止したことを確認してから手動同期する。
 replicas:
   - name: knoq-backend
-    count: 0
+    count: 1
   - name: knoq-frontend
-    count: 0
+    count: 1
 
 patches:
   - path: backend-deployment-patch.yaml
