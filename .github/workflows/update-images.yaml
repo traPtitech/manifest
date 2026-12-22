@@ -1,0 +1,63 @@
+name: Update deployment images
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        description: 公開した開発用タグまたは安定版タグ
+        required: true
+        type: string
+
+permissions: {}
+
+jobs:
+  update:
+    if: >-
+      github.event_name == 'workflow_run' && github.ref == 'refs/heads/main' &&
+      github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      IMAGE_TAG: ${{ inputs.tag }}
+    steps:
+      - name: Require a pinned workflow revision
+        id: revision
+        env:
+          WORKFLOW_SHA: ${{ job.workflow_sha }}
+        run: |
+          [[ "$WORKFLOW_SHA" =~ ^[0-9a-f]{40}$ ]]
+          echo "sha=$WORKFLOW_SHA" >> "$GITHUB_OUTPUT"
+
+      # 呼び出し元のコードや成果物は実行しない。処理はこの workflow と同じコミットに固定する。
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: traPtitech/manifest
+          ref: ${{ steps.revision.outputs.sha }}
+          sparse-checkout: .github/image-updates
+          persist-credentials: false
+
+      - name: Check for published image changes
+        id: images
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node .github/image-updates/update.mjs check
+
+      - name: Authenticate as trap-manifest-updater
+        if: steps.images.outputs.changed == 'true'
+        id: app
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          client-id: Iv23li5aAXAPOWuSrwGl # GitHub App: trap-manifest-updater
+          owner: traPtitech
+          repositories: manifest
+          permission-contents: write
+
+      - name: Commit verified image changes to manifest main
+        if: steps.images.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APP_TOKEN: ${{ steps.app.outputs.token }}
+        run: node .github/image-updates/update.mjs push

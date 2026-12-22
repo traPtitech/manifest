@@ -18,6 +18,10 @@ mainブランチへの変更は、ArgoCDによって自動的に本番環境へ�
   - `sakura-*`のアプリは自動で追加（ConoHaからは除外される）
   - その他は移行次第順次追加
 
+## サービスのイメージ更新
+
+イメージ公開後に [再利用 workflow](.github/workflows/update-images.yaml) が登録した Deployment のイメージを検証し、差分を `main` に直接コミットします。[サービスの登録、OIDC と固定 SHA の更新・切り戻し手順](.github/image-updates/README.md) を参照してください。
+
 ## 開発環境
 
 ### セットアップ
