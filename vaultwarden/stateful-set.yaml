@@ -36,6 +36,8 @@ spec:
           env:
             - name: DOMAIN
               value: https://vault.trap.jp
+            - name: ORG_GROUPS_ENABLED
+              value: "true"
             - name: DATABASE_URL
               valueFrom:
                 secretKeyRef:
