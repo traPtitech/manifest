@@ -52,6 +52,11 @@ spec:
                 secretKeyRef:
                   name: traq-config-secrets
                   key: mariadb_password
+            - name: TRAQ_OGP_YOUTUBE_APIKEY
+              valueFrom:
+                secretKeyRef:
+                  name: traq-config-secrets
+                  key: ogp_youtube_apiKey
             - name: OTEL_SERVICE_NAME
               value: traq-dev-thread
             - name: GOMEMLIMIT
