@@ -26,7 +26,7 @@ spec:
               weight: 1
       containers:
         - name: vaultwarden
-          image: ghcr.io/traptitech/vaultwarden:trap@sha256:829b7d3b96882fa734c943a8bd765aaa47e0f8695a8a5bc4aa7b4bf2b49485af
+          image: ghcr.io/traptitech/vaultwarden:trap@sha256:3b823ba73beb49a22080bc91789f65332b793f111fb98eb0ea527b76db3f8f91
           securityContext:
             allowPrivilegeEscalation: false
           ports:
