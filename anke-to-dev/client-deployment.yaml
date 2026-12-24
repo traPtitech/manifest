@@ -19,7 +19,7 @@ spec:
 
       containers:
         - name: anke-to-client
-          image: ghcr.io/traptitech/anke-to-ui:main@sha256:ddb96faaa3c389d7cbf06275e20cb50479d010819f0b16d6ac8c26da73318f8f
+          image: ghcr.io/traptitech/anke-to-ui:main@sha256:9ae5986a6e7b75f9401188f2f603362398f4b063c78fa0768a691ffe7f9b5696
           ports:
             - name: http
               containerPort: 80
