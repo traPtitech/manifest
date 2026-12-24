@@ -41,6 +41,11 @@ spec:
                 secretKeyRef:
                   name: vaultwarden-secrets
                   key: database-url
+            - name: ADMIN_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: vaultwarden-admin-secrets
+                  key: admin-token
             - name: SSO_ENABLED
               value: "true"
             - name: SSO_ONLY
