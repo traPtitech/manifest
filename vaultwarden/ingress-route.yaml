@@ -9,7 +9,19 @@ spec:
     secretName: vaultwarden-tls
   routes:
     - kind: Rule
+      match: Host(`vault.trap.jp`) && (Path(`/admin`) || PathPrefix(`/admin/`))
+      priority: 20
+      middlewares:
+        - name: auth-trap-jp-hard
+          namespace: auth
+      services:
+        - kind: Service
+          name: vaultwarden
+          port: http
+          scheme: http
+    - kind: Rule
       match: Host(`vault.trap.jp`)
+      priority: 10
       services:
         - kind: Service
           name: vaultwarden
