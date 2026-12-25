@@ -18,7 +18,7 @@ spec:
               weight: 1
       containers:
         - name: traq-frontend
-          image: ghcr.io/traptitech/traq-ui:master@sha256:fc64755deb8c2f4a333e9b9b6caf4b3f86d0e0a73b71f1641238765f01a279c6
+          image: ghcr.io/traptitech/traq-ui:master@sha256:cb5502eb5cead7fbf10bf3058b353a6fa435ec78e8ef4c1f7ad0ab679a7517a1
           resources:
             requests:
               cpu: "10m"
