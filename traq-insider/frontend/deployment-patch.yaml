@@ -30,7 +30,7 @@ spec:
               } > /app/override/config.js
       containers:
         - name: traq-frontend
-          image: ghcr.io/traptitech/traq-ui:master@sha256:4b644cdf7afc8484455c0f8f3ef423196034eb433c4f3c1ab76332dac1bcec4c
+          image: ghcr.io/traptitech/traq-ui:master@sha256:f623b2af7790050903a423edb2853e4dd4428c88b8a710048ed0ebee45772a17
           command: ["sh", "-ec"]
           args:
             - |
