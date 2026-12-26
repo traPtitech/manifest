@@ -18,3 +18,22 @@ spec:
           port: 80
           scheme: http
           weight: 1
+    # 推論 API と /health は内部ネットワークからだけ通す。
+    # 版なしの /models は管理画面も使うので、ここには含めない
+    - kind: Rule
+      match: >-
+        Host(`llm-proxy.trap.jp`) && (
+        PathRegexp(`^/health(/|$)`) ||
+        PathRegexp(`^(/v1|/v1beta|/v2)?/(chat/completions|completions|responses|messages|embeddings|images|audio|videos|moderations|realtime|live|batches|files|fine_tuning|assistants|threads|vector_stores|containers|rerank|ocr|search|rag|interactions)(/|$)`) ||
+        PathRegexp(`^/(v1|v1beta)/models(/|$)`) ||
+        PathRegexp(`^/models/.+:`) ||
+        PathRegexp(`^/(engines|openai|openai_passthrough|anthropic|claude_code_gateway|cursor)/`))
+      middlewares:
+        - name: internal-only
+      services:
+        - namespace: litellm
+          kind: Service
+          name: litellm
+          port: 80
+          scheme: http
+          weight: 1

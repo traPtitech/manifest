@@ -556,7 +556,8 @@ scrape_configs:
           - https://registry.ns.trap.jp
           - https://portfolio.trap.jp
           - https://portfolio-admin.trap.jp
-          - https://llm-proxy.trap.jp
+          # llm-proxy.trap.jp。外部 URL は Pod からだと送信元の制限で通らない見込みなので、クラスタ内から見る
+          - http://litellm.litellm.svc.cluster.local/health/liveliness
           - https://s3-dev.trap.jp
           - https://rucq.trap.jp
     relabel_configs:
@@ -566,6 +567,10 @@ scrape_configs:
         target_label: instance
         regex: https?://(.+)
         replacement: ${1}
+      - source_labels: [__param_target]
+        target_label: instance
+        regex: http://litellm\.litellm\.svc\.cluster\.local/.*
+        replacement: llm-proxy.trap.jp
       - target_label: __address__
         replacement: blackbox-exporter.monitor.svc.cluster.local
 
