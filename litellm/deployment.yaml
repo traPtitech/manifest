@@ -6,6 +6,12 @@ metadata:
     app: litellm
 spec:
   replicas: 1
+  # ノードのメモリに2つ分の空きがなく、先に古い Pod を止めないと新しい Pod が Pending のままになる
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 0
+      maxUnavailable: 1
   selector:
     matchLabels:
       app: litellm
