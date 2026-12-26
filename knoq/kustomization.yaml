@@ -6,6 +6,5 @@ resources:
   - backend-service.yaml
   - frontend-deployment.yaml
   - frontend-service.yaml
-  - ingress-route.yaml
   - certificate.yaml
   - overlays/prod/secret-generator

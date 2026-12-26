@@ -5,7 +5,7 @@ metadata:
   labels:
     app.kubernetes.io/name: knoq-backend
 spec:
-  replicas: 1
+  replicas: 0
   selector:
     matchLabels:
       app.kubernetes.io/name: knoq-backend

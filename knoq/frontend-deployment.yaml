@@ -5,6 +5,7 @@ metadata:
   labels:
     app.kubernetes.io/name: knoq-frontend
 spec:
+  replicas: 0
   selector:
     matchLabels:
       app.kubernetes.io/name: knoq-frontend
