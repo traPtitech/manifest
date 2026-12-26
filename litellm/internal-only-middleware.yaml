@@ -1,0 +1,15 @@
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: internal-only
+
+spec:
+  ipAllowList:
+    # 10.0.0.0/8 と Pod CIDR は、わざと許可していない。
+    # k3s の ServiceLB (svclb) を通った外部からの通信は、送信元が Pod の IP に書き換わることがあり、
+    # 許可すると外部からも通ってしまう。クラスタ内からは http://litellm.litellm.svc.cluster.local を使う
+    sourceRange:
+      - 172.16.0.0/12
+      - 192.168.0.0/16
+      - 100.64.0.0/10 # CGNAT (Tailscale など)
+      - fc00::/7

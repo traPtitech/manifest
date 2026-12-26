@@ -26,7 +26,7 @@ spec:
             - name: DB_USER
               value: service_bot_gpt
             - name: OPENAI_API_BASE_URL
-              value: https://llm-proxy.trap.jp
+              value: http://litellm.litellm.svc.cluster.local
           envFrom:
             - secretRef:
                 name: bot-gpt

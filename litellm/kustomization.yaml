@@ -2,6 +2,7 @@ resources:
   - ./deployment.yaml
   - ./service.yaml
   - ./ingress-route.yaml
+  - ./internal-only-middleware.yaml
   - ./certificate.yaml
 
 configMapGenerator:
