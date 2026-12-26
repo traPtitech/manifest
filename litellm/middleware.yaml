@@ -1,0 +1,10 @@
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: litellm-basic-auth
+
+spec:
+  basicAuth:
+    secret: litellm-basic-auth
+    # 認証情報を LiteLLM のコンテナに渡さない
+    removeHeader: true

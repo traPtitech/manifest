@@ -11,6 +11,9 @@ spec:
   routes:
     - kind: Rule
       match: Host(`llm-proxy.trap.jp`)
+      middlewares:
+        - name: litellm-basic-auth
+          namespace: litellm
       services:
         - namespace: litellm
           kind: Service

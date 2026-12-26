@@ -3,6 +3,7 @@ resources:
   - ./service.yaml
   - ./ingress-route.yaml
   - ./certificate.yaml
+  - ./middleware.yaml
 
 configMapGenerator:
   - name: litellm-config-file
@@ -11,3 +12,6 @@ configMapGenerator:
 
 generators:
   - ksops.yaml
+
+configurations:
+  - kustomize-config.yaml
