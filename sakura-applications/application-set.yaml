@@ -116,6 +116,7 @@ spec:
 
           # Gitea
           - path: "gitea"
+          - path: "gitea-dev"
 
           # Vaultwarden
           - path: "vaultwarden"
