@@ -25,7 +25,8 @@ jobs:
       - name: Diff
         id: diff
         run: |
-          TARGET=HEAD^ DYFF_OPTIONS="--omit-header --output github" mise run dry-run diff-to-old ./*/ \
+          set -o pipefail
+          TARGET=HEAD^ DYFF_OPTIONS="--omit-header --output github" mise run dry-run diff-to-old ./*/ ./knoq/overlays/{dev,prod}/ \
             | tee diff.txt
 
           DIFF=$(cat diff.txt)

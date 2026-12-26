@@ -1,0 +1,6 @@
+# 本番ルートは切り替えまで旧 knoq が配信する。
+$patch: delete
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: knoq
