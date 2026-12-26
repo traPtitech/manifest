@@ -57,3 +57,16 @@ externalAuth:
     origin: https://q.trap.jp
     # clientSecret: <env secret>
     allowSignUp: true
+
+ogp:
+  userAgents:
+    - host: x.com
+      value: &xUA "traq-ogp-fetcher-curl-bot (compatible; Discordbot/2.0; contact: github.com/traPtitech/traQ)"
+    - host: "*.x.com"
+      value: *xUA
+    - host: twitter.com
+      value: *xUA
+    - host: "*.twitter.com"
+      value: *xUA
+    - host: publish.x.com
+      value: ""
