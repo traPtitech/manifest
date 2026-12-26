@@ -9,8 +9,12 @@ spec:
   tls:
     secretName: litellm-tls
   routes:
+    # 管理画面と管理 API など、下のルートに書いていないパスはすべて traQ ログインを必須にする
     - kind: Rule
       match: Host(`llm-proxy.trap.jp`)
+      middlewares:
+        - name: auth-trap-jp-hard
+          namespace: auth
       services:
         - namespace: litellm
           kind: Service
