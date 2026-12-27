@@ -2,6 +2,10 @@ resources:
   - ../../monitor/grafana-mcp
 
 patches:
+  - path: deployment-patch.yaml
+    target:
+      kind: Deployment
+      name: grafana-mcp
   - path: ingress-route-patch.yaml
     target:
       kind: IngressRoute

@@ -20,6 +20,21 @@ pyroscope:
     limits:
       cpu: 100m
       memory: 256Mi
+  tolerations:
+    - key: monitor-node
+      operator: Equal
+      value: "true"
+      effect: NoSchedule
+  affinity:
+    nodeAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        nodeSelectorTerms:
+          - matchExpressions:
+              - key: kubernetes.io/hostname
+                operator: In
+                values:
+                  - sce311.tokyotech.org
+                  - sce312.tokyotech.org
   config: |
     pyroscopedb:
       max_block_duration: 1h
