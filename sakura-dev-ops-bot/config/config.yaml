@@ -315,7 +315,7 @@ commands:
           - aorinngo
           - Kentaro1043
           - renkon
-          - ramdos
+          - howard127
           - uni_kakurenbo
       - name: traq-dev
         templateRef: submit-argo-workflow-template
@@ -328,7 +328,7 @@ commands:
           - aorinngo
           - Kentaro1043
           - renkon
-          - ramdos
+          - howard127
           - uni_kakurenbo
 
   - name: deploy
@@ -347,7 +347,7 @@ commands:
           - aorinngo
           - Kentaro1043
           - renkon
-          - ramdos
+          - howard127
       - name: traq-ui
         templateRef: deploy
         argsPrefix:
@@ -421,7 +421,7 @@ commands:
           - aorinngo
           - Kentaro1043
           - renkon
-          - ramdos
+          - howard127
 
       - name: traq-ui
         templateRef: release-npm
@@ -527,7 +527,7 @@ commands:
           - aorinngo
           - Kentaro1043
           - renkon
-          - ramdos
+          - howard127
       - name: traq-dev
         templateRef: kubectl
         argsPrefix:
@@ -543,7 +543,7 @@ commands:
           - aorinngo
           - Kentaro1043
           - renkon
-          - ramdos
+          - howard127
       - name: portal
         templateRef: kubectl
         argsPrefix:
