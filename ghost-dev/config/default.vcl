@@ -40,6 +40,20 @@ sub vcl_recv {
     return (synth(200, "Cache cleared"));
   }
 
+  # Content API に、サイト内で使っていない形の query を通さない
+  if (req.url ~ "(?i)^[^?]*/ghost/api/+([^/?]+/+)?content/") {
+    if (req.url ~ "(?i)(\[|%5b)"
+        || req.url ~ "(?i)%(4[1-9a-f]|5[0-9a]|6[1-9a-f]|7[0-9a])"
+        || req.url ~ "(?i)filter=[^&]*(password|email)") {
+      return (synth(403, "Forbidden"));
+    }
+  }
+
+  # プレビューの表示はキャッシュしない
+  if (req.http.X-Ghost-Preview) {
+    return (pass);
+  }
+
   if (req.method != "GET" && req.method != "HEAD") {
     return (pass);
   }
