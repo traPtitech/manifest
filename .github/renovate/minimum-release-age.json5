@@ -3,6 +3,19 @@
   minimumReleaseAge: "3 days",
   packageRules: [
     {
+      description: "Require manual review for images without release timestamps",
+      matchDatasources: ["docker"],
+      matchPackageNames: [
+        "ghcr.io/berriai/litellm",
+        "ghcr.io/nextcloud-releases/aio-imaginary",
+        "ghcr.io/tailscale/tailscale",
+        "quay.io/prometheus/node-exporter",
+        "registry.k8s.io/kube-state-metrics/kube-state-metrics",
+      ],
+      minimumReleaseAgeBehaviour: "timestamp-optional",
+      automerge: false,
+    },
+    {
       description: "Disable minimum release age for traPtitech images",
       matchDatasources: ["docker"],
       matchPackageNames: ["ghcr.io/traptitech/**"],
