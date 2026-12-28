@@ -19,7 +19,7 @@ spec:
 
       containers:
         - name: knoq-backend
-          image: ghcr.io/traptitech/knoq:main@sha256:4abcb97d7827b21fba78d8d959afd7e5504d9a72ecb6342fe512c7bc76eb7daa
+          image: ghcr.io/traptitech/knoq:main@sha256:695e2ba9c73feadc1a9157e77f04393afb72943f7b27eba74767d4722c1c63f6
           resources:
             requests:
               cpu: "10m"
