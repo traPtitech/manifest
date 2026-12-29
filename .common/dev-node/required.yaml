@@ -1,4 +1,12 @@
 - op: add
   path: /spec/template/spec/nodeSelector
   value:
-    kubernetes.io/hostname: eee101.tokyotech.org
+    dev-node: "true"
+
+- op: add
+  path: /spec/template/spec/tolerations
+  value:
+    - key: dev-node
+      operator: Equal
+      value: "true"
+      effect: NoSchedule

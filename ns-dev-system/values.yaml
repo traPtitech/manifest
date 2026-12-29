@@ -103,8 +103,13 @@ app:
   namespace: ns-dev-apps
   imagePullSecret: ns-image-pull-secret
   nodeSelector:
-    - key: kubernetes.io/hostname
-      value: eee101.tokyotech.org
+    - key: dev-node
+      value: "true"
+  tolerations:
+    - key: dev-node
+      operator: Equal
+      value: "true"
+      effect: NoSchedule
   resources:
     requests:
       cpu: 10m

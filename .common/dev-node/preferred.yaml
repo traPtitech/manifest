@@ -6,7 +6,15 @@
         - weight: 1
           preference:
             matchExpressions:
-              - key: kubernetes.io/hostname
+              - key: dev-node
                 operator: In
                 values:
-                  - eee101.tokyotech.org
+                  - "true"
+
+- op: add
+  path: /spec/template/spec/tolerations
+  value:
+    - key: dev-node
+      operator: Equal
+      value: "true"
+      effect: NoSchedule
