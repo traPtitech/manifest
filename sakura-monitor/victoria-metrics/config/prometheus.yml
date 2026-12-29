@@ -584,6 +584,7 @@ scrape_configs:
           - ict201.tokyotech.org
           - ict202.tokyotech.org
           - ict203.tokyotech.org
+          - ict204.tokyotech.org
           - private.csc301.tokyotech.org
           - private.sce311.tokyotech.org
           - private.sce312.tokyotech.org
@@ -592,6 +593,9 @@ scrape_configs:
           - arc321.tokyotech.org
           - mcs331.tokyotech.org
           - las211.tokyotech.org
+          - las212.tokyotech.org
+          - las213.tokyotech.org
+          - las214.tokyotech.org
           - private.qall-linode.tokyotech.org
     relabel_configs:
       - source_labels: [__address__]

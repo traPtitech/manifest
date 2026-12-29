@@ -53,6 +53,19 @@ spec:
 apiVersion: v1
 kind: Node
 metadata:
+  name: ict204.tokyotech.org
+  labels:
+    ns.trap.jp/worker: "true"
+
+spec:
+  taints:
+    - key: ns.trap.jp/worker
+      value: "true"
+      effect: NoSchedule
+---
+apiVersion: v1
+kind: Node
+metadata:
   name: sce311.tokyotech.org
 
 spec:
@@ -73,6 +86,30 @@ apiVersion: v1
 kind: Node
 metadata:
   name: las211.tokyotech.org
+  labels:
+    node-role.kubernetes.io/ingress: "true"
+    svccontroller.k3s.cattle.io/enablelb: "true"
+---
+apiVersion: v1
+kind: Node
+metadata:
+  name: las212.tokyotech.org
+  labels:
+    node-role.kubernetes.io/ingress: "true"
+    svccontroller.k3s.cattle.io/enablelb: "true"
+---
+apiVersion: v1
+kind: Node
+metadata:
+  name: las213.tokyotech.org
+  labels:
+    node-role.kubernetes.io/ingress: "true"
+    svccontroller.k3s.cattle.io/enablelb: "true"
+---
+apiVersion: v1
+kind: Node
+metadata:
+  name: las214.tokyotech.org
   labels:
     node-role.kubernetes.io/ingress: "true"
     svccontroller.k3s.cattle.io/enablelb: "true"
