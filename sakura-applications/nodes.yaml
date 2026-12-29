@@ -131,3 +131,9 @@ metadata:
   name: eee101.tokyotech.org
   labels:
     dev-node: "true"
+
+spec:
+  taints:
+    - key: dev-node
+      value: "true"
+      effect: NoSchedule
