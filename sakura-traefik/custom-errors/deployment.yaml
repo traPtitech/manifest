@@ -26,6 +26,19 @@ spec:
         - name: data
           emptyDir: {}
 
+      affinity:
+        nodeAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 1
+              preference:
+                matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: In
+                    values:
+                      - las211.tokyotech.org
+                      - las212.tokyotech.org
+                      - las213.tokyotech.org
+                      - las214.tokyotech.org
       containers:
         - name: custom-errors
           image: caddy:2-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0

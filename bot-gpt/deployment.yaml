@@ -13,6 +13,19 @@ spec:
       labels:
         app: bot-gpt
     spec:
+      affinity:
+        nodeAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 1
+              preference:
+                matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: In
+                    values:
+                      - las211.tokyotech.org
+                      - las212.tokyotech.org
+                      - las213.tokyotech.org
+                      - las214.tokyotech.org
       containers:
         - name: bot-gpt
           image: ghcr.io/traptitech/bot_gpt:main@sha256:95186fea4ddf3e5fe64ce312c5e940ebe081635856494ac66eca375c2854deca
