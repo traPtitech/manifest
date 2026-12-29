@@ -33,7 +33,7 @@ spec:
             claimName: traq-storage
       containers:
         - name: traq-backend
-          image: ghcr.io/traptitech/traq:thread@sha256:cc16dffef1229658a3f35de76c4ad26140dc9ca287b2b6448b6daffa9c03c7d6
+          image: ghcr.io/traptitech/traq:thread@sha256:86eca23e3b0cf999153897374f06f610905823dbab20e632dcb7dda8c9cb72b5
           volumeMounts:
             - $patch: replace
             - name: config
