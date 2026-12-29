@@ -14,8 +14,6 @@ spec:
       labels:
         app: portfolio-frontend
     spec:
-      nodeSelector:
-        kubernetes.io/hostname: eee101.tokyotech.org
       containers:
         - image: ghcr.io/traptitech/traportfolio-ui:main@sha256:0088f0a4d4197eea7fb138a605cbf5ef27d8d9ec5974c619012687f18e121827
           name: portfolio-frontend

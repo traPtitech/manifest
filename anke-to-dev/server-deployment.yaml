@@ -17,9 +17,6 @@ spec:
         pyroscope.io/scrape: "true"
         pyroscope.io/port: "6060"
     spec:
-      nodeSelector:
-        kubernetes.io/hostname: eee101.tokyotech.org
-
       containers:
         - name: anke-to-server
           image: ghcr.io/traptitech/anke-to:main@sha256:1416f9acc4fcacd4451eacb27f7c736a78c3cf0ba16908771c9b8c1770373d00

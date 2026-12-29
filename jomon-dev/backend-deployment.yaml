@@ -12,17 +12,6 @@ spec:
       labels:
         app.kubernetes.io/name: jomon-dev-backend
     spec:
-      affinity:
-        nodeAffinity:
-          preferredDuringSchedulingIgnoredDuringExecution:
-            - preference:
-                matchExpressions:
-                  - key: kubernetes.io/hostname
-                    operator: In
-                    values:
-                      - eee101.tokyotech.org
-              weight: 1
-
       containers:
         - name: jomon-dev-backend
           image: ghcr.io/traptitech/jomon-v2:latest@sha256:1e69b2934c51b3781c07f438836acc38bd0d4cf3fbad83122274da70bbc2bacd

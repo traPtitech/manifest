@@ -9,3 +9,8 @@ resources:
 
 generators:
   - ksops.yaml
+
+patches:
+  - path: ../.common/dev-node/required.yaml
+    target:
+      kind: Deployment

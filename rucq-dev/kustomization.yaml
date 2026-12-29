@@ -7,6 +7,9 @@ patches:
   - path: certificate-patch.yaml
   - path: ingress-route-patch.yaml
   - path: ui-deployment-patch.yaml
+  - path: ../.common/dev-node/preferred.yaml
+    target:
+      kind: Deployment
 
 generators:
   - ksops.yaml

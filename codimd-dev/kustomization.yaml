@@ -24,6 +24,9 @@ patches:
     target:
       kind: Middleware
       name: codimd-uploads-rewrite
+  - path: ../.common/dev-node/preferred.yaml
+    target:
+      kind: Deployment
 
 generators:
   - ./ksops.yaml

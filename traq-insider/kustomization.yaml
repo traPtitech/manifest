@@ -2,3 +2,8 @@ resources:
   - frontend
   - certificate
   - telemetry
+
+patches:
+  - path: ../.common/dev-node/preferred.yaml
+    target:
+      kind: Deployment

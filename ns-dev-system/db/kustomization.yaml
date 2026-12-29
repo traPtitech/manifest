@@ -10,3 +10,11 @@ patches:
   - path: adminer-ingress-route-patch.yaml
   - path: mariadb-stateful-set-patch.yaml
   - path: mongo-stateful-set-patch.yaml
+  - path: ../../.common/dev-node/preferred.yaml
+    target:
+      kind: Deployment
+      name: adminer
+  - path: ../../.common/dev-node/required.yaml
+    target:
+      kind: StatefulSet
+      name: mariadb|mongo

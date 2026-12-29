@@ -6,17 +6,6 @@ metadata:
 spec:
   template:
     spec:
-      affinity:
-        nodeAffinity:
-          preferredDuringSchedulingIgnoredDuringExecution:
-            - preference:
-                matchExpressions:
-                  - key: kubernetes.io/hostname
-                    operator: In
-                    values:
-                      - eee101.tokyotech.org
-              weight: 1
-
       containers:
         - name: rucq-ui
           image: ghcr.io/traptitech/rucq-ui:main@sha256:4d5bd82dd275492ffa668208d86f388a653b705a60888854bd1f0741d2c82d5b

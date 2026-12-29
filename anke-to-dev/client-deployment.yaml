@@ -14,9 +14,6 @@ spec:
       labels:
         app: anke-to-client
     spec:
-      nodeSelector:
-        kubernetes.io/hostname: eee101.tokyotech.org
-
       containers:
         - name: anke-to-client
           image: ghcr.io/traptitech/anke-to-ui:main@sha256:e68f8782c46f96c3ff7fa88dd81edd086649f453e90b48606a44dfbad0e16f6e

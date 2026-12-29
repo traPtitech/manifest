@@ -3,3 +3,13 @@ resources:
   - frontend
   - widget
   - certificate
+
+patches:
+  - path: ../.common/dev-node/required.yaml
+    target:
+      kind: Deployment
+      name: traq-widget
+  - path: ../.common/dev-node/preferred.yaml
+    target:
+      kind: Deployment
+      name: traq-backend|traq-frontend

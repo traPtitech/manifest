@@ -18,6 +18,9 @@ patches:
     target:
       kind: Certificate
       name: knoq-certificate
+  - path: ../.common/dev-node/preferred.yaml
+    target:
+      kind: Deployment
 
 generators:
   - ./ksops.yaml

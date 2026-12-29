@@ -6,16 +6,6 @@ spec:
   template:
     spec:
       nodeSelector: null
-      affinity:
-        nodeAffinity:
-          preferredDuringSchedulingIgnoredDuringExecution:
-            - preference:
-                matchExpressions:
-                  - key: kubernetes.io/hostname
-                    operator: In
-                    values:
-                      - eee101.tokyotech.org
-              weight: 1
       containers:
         - name: traq-frontend
           image: ghcr.io/traptitech/traq-ui:master@sha256:6e3c0762e7f8b3ce3b48a67912a9305af2e444b28a988e10ad5cba9e15923c00
