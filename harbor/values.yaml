@@ -63,10 +63,36 @@ enableMigrateHelmHook: false
 # If service exposed via "ingress", the Nginx will not be used
 nginx:
   replicas: 1
+  affinity:
+    nodeAffinity:
+      preferredDuringSchedulingIgnoredDuringExecution:
+        - weight: 1
+          preference:
+            matchExpressions:
+              - key: kubernetes.io/hostname
+                operator: In
+                values:
+                  - las211.tokyotech.org
+                  - las212.tokyotech.org
+                  - las213.tokyotech.org
+                  - las214.tokyotech.org
   revisionHistoryLimit: 0
 
 portal:
   replicas: 1
+  affinity:
+    nodeAffinity:
+      preferredDuringSchedulingIgnoredDuringExecution:
+        - weight: 1
+          preference:
+            matchExpressions:
+              - key: kubernetes.io/hostname
+                operator: In
+                values:
+                  - las211.tokyotech.org
+                  - las212.tokyotech.org
+                  - las213.tokyotech.org
+                  - las214.tokyotech.org
   revisionHistoryLimit: 0
 
 core:
@@ -106,6 +132,19 @@ core:
 
 jobservice:
   replicas: 1
+  affinity:
+    nodeAffinity:
+      preferredDuringSchedulingIgnoredDuringExecution:
+        - weight: 1
+          preference:
+            matchExpressions:
+              - key: kubernetes.io/hostname
+                operator: In
+                values:
+                  - las211.tokyotech.org
+                  - las212.tokyotech.org
+                  - las213.tokyotech.org
+                  - las214.tokyotech.org
   existingSecret: internal-credentials
   existingSecretKey: JOBSERVICE_SECRET
   maxJobWorkers: 1

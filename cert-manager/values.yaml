@@ -1,2 +1,46 @@
 crds:
   enabled: true
+
+affinity:
+  nodeAffinity:
+    preferredDuringSchedulingIgnoredDuringExecution:
+      - weight: 1
+        preference:
+          matchExpressions:
+            - key: kubernetes.io/hostname
+              operator: In
+              values:
+                - las211.tokyotech.org
+                - las212.tokyotech.org
+                - las213.tokyotech.org
+                - las214.tokyotech.org
+
+webhook:
+  affinity:
+    nodeAffinity:
+      preferredDuringSchedulingIgnoredDuringExecution:
+        - weight: 1
+          preference:
+            matchExpressions:
+              - key: kubernetes.io/hostname
+                operator: In
+                values:
+                  - las211.tokyotech.org
+                  - las212.tokyotech.org
+                  - las213.tokyotech.org
+                  - las214.tokyotech.org
+
+cainjector:
+  affinity:
+    nodeAffinity:
+      preferredDuringSchedulingIgnoredDuringExecution:
+        - weight: 1
+          preference:
+            matchExpressions:
+              - key: kubernetes.io/hostname
+                operator: In
+                values:
+                  - las211.tokyotech.org
+                  - las212.tokyotech.org
+                  - las213.tokyotech.org
+                  - las214.tokyotech.org
