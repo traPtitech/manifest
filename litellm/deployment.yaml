@@ -29,6 +29,9 @@ spec:
                     operator: In
                     values:
                       - las211.tokyotech.org
+                      - las212.tokyotech.org
+                      - las213.tokyotech.org
+                      - las214.tokyotech.org
               weight: 1
       containers:
         - name: litellm

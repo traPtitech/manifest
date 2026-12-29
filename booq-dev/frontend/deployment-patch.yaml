@@ -8,6 +8,8 @@ metadata:
 spec:
   template:
     spec:
+      # base の las 系ノードへの固定を打ち消す
+      affinity: null
       nodeSelector:
         kubernetes.io/hostname: eee101.tokyotech.org
       containers:

@@ -15,8 +15,18 @@ spec:
       labels:
         app: booq-backend
     spec:
-      nodeSelector:
-        kubernetes.io/hostname: las211.tokyotech.org
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: In
+                    values:
+                      - las211.tokyotech.org
+                      - las212.tokyotech.org
+                      - las213.tokyotech.org
+                      - las214.tokyotech.org
       containers:
         - name: booq-backend
           image: ghcr.io/traptitech/booq:v1.5.4

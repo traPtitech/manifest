@@ -22,6 +22,9 @@ spec:
                     operator: In
                     values:
                       - las211.tokyotech.org
+                      - las212.tokyotech.org
+                      - las213.tokyotech.org
+                      - las214.tokyotech.org
       containers:
         - name: portal-pipeline
           image: ghcr.io/traptitech/pipeline:latest@sha256:832f6673ff44ab71c725e77c571c1a64e488c3e111962445bf58edfe20c829c9
