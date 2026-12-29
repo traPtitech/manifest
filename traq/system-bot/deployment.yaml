@@ -16,8 +16,18 @@ spec:
     spec:
       enableServiceLinks: false
       automountServiceAccountToken: false
-      nodeSelector:
-        kubernetes.io/hostname: las211.tokyotech.org
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: In
+                    values:
+                      - las211.tokyotech.org
+                      - las212.tokyotech.org
+                      - las213.tokyotech.org
+                      - las214.tokyotech.org
       containers:
         - name: system-bot
           image: ghcr.io/traptitech/traq-system-bot:1.3.0

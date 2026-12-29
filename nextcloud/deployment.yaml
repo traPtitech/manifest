@@ -28,6 +28,9 @@ spec:
                     operator: In
                     values:
                       - las211.tokyotech.org
+                      - las212.tokyotech.org
+                      - las213.tokyotech.org
+                      - las214.tokyotech.org
       containers:
         # CMYK JPEGのプレビューが、内蔵プレビュー生成では壊れる問題の対応
         - name: imaginary

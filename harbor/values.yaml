@@ -81,6 +81,9 @@ core:
                 operator: In
                 values:
                   - las211.tokyotech.org
+                  - las212.tokyotech.org
+                  - las213.tokyotech.org
+                  - las214.tokyotech.org
   # core-cert generated with the following helm function: genCA "harbor-token-ca" 36500
   secretName: core-cert
   existingSecret: internal-credentials
@@ -131,6 +134,9 @@ registry:
                 operator: In
                 values:
                   - las211.tokyotech.org
+                  - las212.tokyotech.org
+                  - las213.tokyotech.org
+                  - las214.tokyotech.org
   registry:
     resources:
       requests:
@@ -164,6 +170,9 @@ trivy:
                 operator: In
                 values:
                   - las211.tokyotech.org
+                  - las212.tokyotech.org
+                  - las213.tokyotech.org
+                  - las214.tokyotech.org
   resources:
     requests:
       cpu: "10m"
@@ -198,6 +207,9 @@ database:
                   operator: In
                   values:
                     - las211.tokyotech.org
+                    - las212.tokyotech.org
+                    - las213.tokyotech.org
+                    - las214.tokyotech.org
     resources:
       requests:
         cpu: "10m"
@@ -219,6 +231,9 @@ redis:
                   operator: In
                   values:
                     - las211.tokyotech.org
+                    - las212.tokyotech.org
+                    - las213.tokyotech.org
+                    - las214.tokyotech.org
     resources:
       requests:
         cpu: "10m"

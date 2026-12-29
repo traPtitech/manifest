@@ -24,6 +24,9 @@ spec:
                     operator: In
                     values:
                       - las211.tokyotech.org
+                      - las212.tokyotech.org
+                      - las213.tokyotech.org
+                      - las214.tokyotech.org
       containers:
         - image: ghcr.io/traptitech/portal-ui:2.14.5
           name: portal-ui
