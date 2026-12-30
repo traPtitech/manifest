@@ -106,8 +106,8 @@ templates:
       targets=$2
       tag=${3:-}
       case "$mode" in
-        latest|main) [ -z "$tag" ] || exit 1; tag=$mode ;;
-        stable|versioned|crowi) ;;
+        latest|main|trap) [ -z "$tag" ] || exit 1; tag=$mode ;;
+        stable|versioned|crowi|compound) ;;
         *) exit 1 ;;
       esac
       apk add --no-cache crane python3
@@ -125,15 +125,17 @@ templates:
           stable) pattern='^v?[0-9]+\.[0-9]+\.[0-9]+$' ;;
           versioned) pattern='^[0-9]+\.[0-9]+\.[0-9]+-[0-9]+$' ;;
           crowi) pattern='^traP-[0-9]+\.[0-9]+\.[0-9]+-[0-9]+$' ;;
+          compound) pattern='^[0-9]+\.[0-9]+\.[0-9]+-[0-9]+\.[0-9]+\.[0-9]+$' ;;
           *) exit 1 ;;
         esac
         tag=$(crane ls "$first_image" | grep -E "$pattern" | sort -V | tail -n 1)
       fi
       case "$mode:$tag" in
-        latest:latest|main:main) ;;
+        latest:latest|main:main|trap:trap) ;;
         stable:*) echo "$tag" | grep -Eq '^v?[0-9]+\.[0-9]+\.[0-9]+$' || exit 1 ;;
         versioned:*) echo "$tag" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+-[0-9]+$' || exit 1 ;;
         crowi:*) echo "$tag" | grep -Eq '^traP-[0-9]+\.[0-9]+\.[0-9]+-[0-9]+$' || exit 1 ;;
+        compound:*) echo "$tag" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+-[0-9]+\.[0-9]+\.[0-9]+$' || exit 1 ;;
         *) exit 1 ;;
       esac
 
@@ -153,7 +155,7 @@ templates:
       text = file.read_text()
       pattern = re.compile(r"(?m)^(\s*(?:-\s*)?image:\s*[\"']?)" + re.escape(image) + r"(?::[^\s\"'@]+)?(?:@sha256:[0-9a-f]{64})?([\"']?\s*)$")
       def replace(match):
-          pinned = mode in ("latest", "main") or "@sha256:" in match.group(0)
+          pinned = mode in ("latest", "main", "trap") or "@sha256:" in match.group(0)
           value = image + ":" + tag + ("@" + digest if pinned else "")
           return match.group(1) + value + match.group(2)
       updated, count = pattern.subn(replace, text)
@@ -454,6 +456,8 @@ commands:
           - renkon
           - howard127
           - ramdos
+          - uni_kakurenbo
+
       - name: traq-ui
         templateRef: deploy
         argsPrefix:
@@ -468,6 +472,9 @@ commands:
           - Kentaro1043
           - renkon
           - uni_kakurenbo
+          - yasako
+          - rurun
+          - o_o
 
       - name: anke-to
         templateRef: deploy-images
@@ -514,6 +521,7 @@ commands:
           - Kentaro1043
           - renkon
           - quarantineeeeeeeeee
+          - o_ER4
 
       - name: knoq
         templateRef: deploy-images
@@ -529,6 +537,7 @@ commands:
           - Kentaro1043
           - renkon
           - Nzt3
+          - masky5859
 
       - name: knoq-ui
         templateRef: deploy-images
@@ -544,6 +553,7 @@ commands:
           - Kentaro1043
           - renkon
           - masky5859
+          - Nzt3
 
       - name: rucq
         templateRef: deploy-images
@@ -655,6 +665,8 @@ commands:
           - Kentaro1043
           - renkon
           - masky5859
+          - rurun
+          - kitsne
 
       - name: collection-admin
         templateRef: deploy-images
@@ -670,6 +682,9 @@ commands:
           - Kentaro1043
           - renkon
           - yukikurage
+          - rurun
+          - masky5859
+          - kitsne
 
       - name: portal
         templateRef: deploy-images
@@ -698,6 +713,8 @@ commands:
           - Kentaro1043
           - renkon
           - zer0-star
+          - yasako
+          - Pugma
 
       - name: portal-pipeline
         templateRef: deploy-images
@@ -723,6 +740,7 @@ commands:
           - aorinngo
           - Kentaro1043
           - renkon
+          - seigo2016
 
       - name: jomon
         templateRef: deploy-images
@@ -736,6 +754,7 @@ commands:
           - Kentaro1043
           - renkon
           - H1rono_K
+          - akimo
 
       - name: traq-widget
         templateRef: deploy-images
@@ -751,6 +770,9 @@ commands:
           - Kentaro1043
           - renkon
           - uni_kakurenbo
+          - yasako
+          - rurun
+          - o_o
 
       - name: traq-system-bot
         templateRef: deploy-images
@@ -766,6 +788,8 @@ commands:
           - Kentaro1043
           - renkon
           - ramdos
+          - howard127
+          - uni_kakurenbo
 
       - name: poll-client
         templateRef: deploy-images
@@ -868,6 +892,92 @@ commands:
         argsPrefix:
           - stable
           - sakura-dev-ops-bot/deployment-patch.yaml=ghcr.io/traptitech/sakura-dev-ops-bot
+        allowArgs: true
+        argsSyntax: "[TAG]"
+        operators:
+          - Takeno_hito
+          - cp20
+          - aorinngo
+          - Kentaro1043
+          - renkon
+
+      - name: nextcloud
+        templateRef: deploy-images
+        argsPrefix:
+          - stable
+          - nextcloud/deployment.yaml=ghcr.io/traptitech/nextcloud
+        allowArgs: true
+        argsSyntax: "[TAG]"
+        operators:
+          - Takeno_hito
+          - cp20
+          - aorinngo
+          - Kentaro1043
+          - renkon
+          - matsun
+
+      - name: vaultwarden
+        templateRef: deploy-images
+        argsPrefix:
+          - trap
+          - vaultwarden/stateful-set.yaml=ghcr.io/traptitech/vaultwarden
+        operators:
+          - Takeno_hito
+          - cp20
+          - aorinngo
+          - Kentaro1043
+          - renkon
+
+      - name: conoha-exporter
+        templateRef: deploy-images
+        argsPrefix:
+          - stable
+          - sakura-monitor/conoha-exporter/deployment.yaml=ghcr.io/traptitech/conoha_exporter
+        allowArgs: true
+        argsSyntax: "[TAG]"
+        operators:
+          - Takeno_hito
+          - cp20
+          - aorinngo
+          - Kentaro1043
+          - renkon
+
+      - name: s3-exporter
+        templateRef: deploy-images
+        argsPrefix:
+          - stable
+          - monitor/s3-exporter/deployment.yaml=ghcr.io/traptitech/s3_exporter
+        allowArgs: true
+        argsSyntax: "[TAG]"
+        operators:
+          - Takeno_hito
+          - cp20
+          - aorinngo
+          - Kentaro1043
+          - renkon
+
+      - name: traq-elasticsearch
+        templateRef: deploy-images
+        argsPrefix:
+          - compound
+          - traq/es/statefulset.yaml=ghcr.io/traptitech/es-with-sudachi
+        allowArgs: true
+        argsSyntax: "[TAG]"
+        operators:
+          - Takeno_hito
+          - cp20
+          - aorinngo
+          - Kentaro1043
+          - renkon
+          - ramdos
+          - howard127
+          - uni_kakurenbo
+
+      - name: crowi-elasticsearch
+        templateRef: deploy-images
+        argsPrefix:
+          - compound
+          - crowi/elasticsearch-statefulset.yaml=ghcr.io/traptitech/es-with-sudachi-crowi
         allowArgs: true
         argsSyntax: "[TAG]"
         operators:
