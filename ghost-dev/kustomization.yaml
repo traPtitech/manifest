@@ -13,6 +13,9 @@ generators:
   - ksops.yaml
 
 configMapGenerator:
+  - name: ghost-admins
+    files:
+      - config/admins.json
   - name: varnish-config
     files:
       - default.vcl=config/default.vcl

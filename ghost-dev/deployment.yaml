@@ -79,6 +79,10 @@ spec:
               mountPath: /srv/ghost/config.production.json
               subPath: config.production.json
               readOnly: true
+            - name: ghost-admins
+              mountPath: /srv/ghost/config.local.json
+              subPath: admins.json
+              readOnly: true
             - name: content
               mountPath: /srv/ghost/content/data
               subPath: data
@@ -162,6 +166,9 @@ spec:
         - name: config
           secret:
             secretName: ghost-config
+        - name: ghost-admins
+          configMap:
+            name: ghost-admins
         - name: content
           persistentVolumeClaim:
             claimName: ghost-content
