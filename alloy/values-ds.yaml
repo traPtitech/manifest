@@ -1,4 +1,9 @@
 alloy:
+  extraEnv:
+    - name: ALLOY_POD_NAME
+      valueFrom:
+        fieldRef:
+          fieldPath: metadata.name
   resources:
     requests:
       cpu: 100m
@@ -9,6 +14,47 @@ alloy:
   configMap:
     # https://grafana.com/docs/alloy/latest/collect/logs-in-kubernetes/
     content: |
+      prometheus.exporter.self "monitoring" {}
+
+      discovery.relabel "self_metrics" {
+        targets = prometheus.exporter.self.monitoring.targets
+
+        rule {
+          target_label = "namespace"
+          replacement  = "alloy"
+        }
+        rule {
+          target_label = "pod"
+          replacement  = sys.env("ALLOY_POD_NAME")
+        }
+        rule {
+          target_label = "node"
+          replacement  = sys.env("HOSTNAME")
+        }
+        rule {
+          target_label = "job"
+          replacement  = "alloy-daemonset"
+        }
+      }
+
+      prometheus.scrape "self" {
+        targets         = discovery.relabel.self_metrics.output
+        scrape_interval = "1m"
+        forward_to      = [otelcol.receiver.prometheus.self.receiver]
+      }
+
+      otelcol.receiver.prometheus "self" {
+        output {
+          metrics = [otelcol.exporter.otlphttp.central.input]
+        }
+      }
+
+      otelcol.exporter.otlphttp "central" {
+        client {
+          endpoint = "http://alloy.alloy.svc.cluster.local:4318"
+        }
+      }
+
       // local.file_match discovers files on the local filesystem using glob patterns and the doublestar library. It returns an array of file paths.
       local.file_match "node_logs" {
         path_targets = [{
