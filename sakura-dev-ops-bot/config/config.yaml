@@ -93,6 +93,111 @@ templates:
       git push origin HEAD:main
       echo "Updated $directory $image to $tag"
 
+  - name: deploy-images
+    command: |
+      #!/bin/sh
+      set -eu
+
+      if [ "$#" -lt 2 ] || [ "$#" -gt 3 ]; then
+        echo "Usage: deploy-images MODE FILE=IMAGE[,FILE=IMAGE...] [TAG]"
+        exit 1
+      fi
+      mode=$1
+      targets=$2
+      tag=${3:-}
+      case "$mode" in
+        latest|main) [ -z "$tag" ] || exit 1; tag=$mode ;;
+        stable|versioned|crowi) ;;
+        *) exit 1 ;;
+      esac
+      apk add --no-cache crane python3
+      tmp_dir=$(mktemp -d)
+      trap 'rm -rf "$tmp_dir"' EXIT
+      git clone --depth 1 --branch main git@github.com:traPtitech/manifest.git "$tmp_dir/repo"
+      cd "$tmp_dir/repo"
+      export DOCKER_CONFIG="$tmp_dir/docker"
+      printf '%s' "$GITHUB_PAT" | crane auth login ghcr.io -u trapyojo --password-stdin
+
+      first=${targets%%,*}
+      first_image=${first#*=}
+      if [ -z "$tag" ]; then
+        case "$mode" in
+          stable) pattern='^v?[0-9]+\.[0-9]+\.[0-9]+$' ;;
+          versioned) pattern='^[0-9]+\.[0-9]+\.[0-9]+-[0-9]+$' ;;
+          crowi) pattern='^traP-[0-9]+\.[0-9]+\.[0-9]+-[0-9]+$' ;;
+          *) exit 1 ;;
+        esac
+        tag=$(crane ls "$first_image" | grep -E "$pattern" | sort -V | tail -n 1)
+      fi
+      case "$mode:$tag" in
+        latest:latest|main:main) ;;
+        stable:*) echo "$tag" | grep -Eq '^v?[0-9]+\.[0-9]+\.[0-9]+$' || exit 1 ;;
+        versioned:*) echo "$tag" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+-[0-9]+$' || exit 1 ;;
+        crowi:*) echo "$tag" | grep -Eq '^traP-[0-9]+\.[0-9]+\.[0-9]+-[0-9]+$' || exit 1 ;;
+        *) exit 1 ;;
+      esac
+
+      remaining=$targets
+      while [ -n "$remaining" ]; do
+        target=${remaining%%,*}
+        if [ "$remaining" = "$target" ]; then remaining=; else remaining=${remaining#*,}; fi
+        file=${target%%=*}
+        image=${target#*=}
+        digest=$(crane digest "$image:$tag")
+        python3 - "$file" "$image" "$tag" "$digest" "$mode" <<'PYTHON'
+      import pathlib, re, sys
+      path, image, tag, digest, mode = sys.argv[1:]
+      if not re.fullmatch(r"sha256:[0-9a-f]{64}", digest):
+          raise SystemExit("Invalid digest")
+      file = pathlib.Path(path)
+      text = file.read_text()
+      pattern = re.compile(r"(?m)^(\s*(?:-\s*)?image:\s*[\"']?)" + re.escape(image) + r"(?::[^\s\"'@]+)?(?:@sha256:[0-9a-f]{64})?([\"']?\s*)$")
+      def replace(match):
+          pinned = mode in ("latest", "main") or "@sha256:" in match.group(0)
+          value = image + ":" + tag + ("@" + digest if pinned else "")
+          return match.group(1) + value + match.group(2)
+      updated, count = pattern.subn(replace, text)
+      if not count:
+          raise SystemExit("Image not found in " + path)
+      file.write_text(updated)
+      PYTHON
+      done
+      git config user.name dev-ops-bot
+      git config user.email trapsysad@gmail.com
+      git add --update
+      git diff --cached --quiet && { echo "Already configured"; exit 0; }
+      git commit -m "chore: [dev-ops-bot] ⬆️ イメージを更新"
+      git push origin HEAD:main
+      echo "Updated images to $tag"
+
+  - name: deploy-ns
+    command: |
+      #!/bin/sh
+      set -eu
+      [ "$#" -le 1 ] || exit 1
+      apk add --no-cache kustomize crane yq
+      tmp_dir=$(mktemp -d)
+      trap 'rm -rf "$tmp_dir"' EXIT
+      git clone --depth 1 --branch main git@github.com:traPtitech/manifest.git "$tmp_dir/repo"
+      cd "$tmp_dir/repo/ns-system"
+      export DOCKER_CONFIG="$tmp_dir/docker"
+      printf '%s' "$GITHUB_PAT" | crane auth login ghcr.io -u trapyojo --password-stdin
+      tag=${1:-$(crane ls ghcr.io/traptitech/ns-controller | grep -E '^v?[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n 1)}
+      echo "$tag" | grep -Eq '^v?[0-9]+\.[0-9]+\.[0-9]+$' || { echo "Invalid tag: $tag"; exit 1; }
+      for name in ns-builder ns-controller ns-dashboard ns-gateway ns-gitea-integration ns-migrate ns-ssgen ns-sablier; do
+        crane digest "ghcr.io/traptitech/$name:$tag" >/dev/null
+      done
+      for name in ns-builder ns-controller ns-dashboard ns-gateway ns-gitea-integration ns-migrate ns-ssgen ns-sablier; do
+        kustomize edit set image "$name=ghcr.io/traptitech/$name:$tag"
+      done
+      git config user.name dev-ops-bot
+      git config user.email trapsysad@gmail.com
+      git add kustomization.yaml
+      git diff --cached --quiet && { echo "Already configured"; exit 0; }
+      git commit -m "chore(ns-system): [dev-ops-bot] ⬆️ イメージを更新"
+      git push origin HEAD:main
+      echo "Updated NeoShowcase to $tag"
+
   - name: dispatch-github-workflow
     command: |
       #!/bin/sh
@@ -348,6 +453,7 @@ commands:
           - Kentaro1043
           - renkon
           - howard127
+          - ramdos
       - name: traq-ui
         templateRef: deploy
         argsPrefix:
@@ -362,6 +468,414 @@ commands:
           - Kentaro1043
           - renkon
           - uni_kakurenbo
+
+      - name: anke-to
+        templateRef: deploy-images
+        argsPrefix:
+          - stable
+          - anke-to/server-deployment.yaml=ghcr.io/traptitech/anke-to,anke-to/client-deployment.yaml=ghcr.io/traptitech/anke-to-ui
+        allowArgs: true
+        argsSyntax: "[TAG]"
+        operators:
+          - Takeno_hito
+          - cp20
+          - aorinngo
+          - Kentaro1043
+          - renkon
+          - kaitoyama
+
+      - name: booq
+        templateRef: deploy-images
+        argsPrefix:
+          - stable
+          - booq/backend/deployment.yaml=ghcr.io/traptitech/booq
+        allowArgs: true
+        argsSyntax: "[TAG]"
+        operators:
+          - Takeno_hito
+          - cp20
+          - aorinngo
+          - Kentaro1043
+          - renkon
+          - o_ER4
+          - quarantineeeeeeeeee
+
+      - name: booq-ui
+        templateRef: deploy-images
+        argsPrefix:
+          - stable
+          - booq/frontend/deployment.yaml=ghcr.io/traptitech/booq-ui
+        allowArgs: true
+        argsSyntax: "[TAG]"
+        operators:
+          - Takeno_hito
+          - cp20
+          - aorinngo
+          - Kentaro1043
+          - renkon
+          - quarantineeeeeeeeee
+
+      - name: knoq
+        templateRef: deploy-images
+        argsPrefix:
+          - stable
+          - knoq/backend-deployment.yaml=ghcr.io/traptitech/knoq
+        allowArgs: true
+        argsSyntax: "[TAG]"
+        operators:
+          - Takeno_hito
+          - cp20
+          - aorinngo
+          - Kentaro1043
+          - renkon
+          - Nzt3
+
+      - name: knoq-ui
+        templateRef: deploy-images
+        argsPrefix:
+          - stable
+          - knoq/frontend-deployment.yaml=ghcr.io/traptitech/knoq-ui-v1
+        allowArgs: true
+        argsSyntax: "[TAG]"
+        operators:
+          - Takeno_hito
+          - cp20
+          - aorinngo
+          - Kentaro1043
+          - renkon
+          - masky5859
+
+      - name: rucq
+        templateRef: deploy-images
+        argsPrefix:
+          - stable
+          - rucq/backend-deployment.yaml=ghcr.io/traptitech/rucq
+        allowArgs: true
+        argsSyntax: "[TAG]"
+        operators:
+          - Takeno_hito
+          - cp20
+          - aorinngo
+          - Kentaro1043
+          - renkon
+          - kitsne
+          - SyntaxError
+          - akimo
+
+      - name: rucq-ui
+        templateRef: deploy-images
+        argsPrefix:
+          - stable
+          - rucq/ui-deployment.yaml=ghcr.io/traptitech/rucq-ui
+        allowArgs: true
+        argsSyntax: "[TAG]"
+        operators:
+          - Takeno_hito
+          - cp20
+          - aorinngo
+          - Kentaro1043
+          - renkon
+          - kitsne
+          - SyntaxError
+          - akimo
+
+      - name: rucq-admin
+        templateRef: deploy-images
+        argsPrefix:
+          - stable
+          - rucq/admin-deployment.yaml=ghcr.io/traptitech/rucq-admin
+        allowArgs: true
+        argsSyntax: "[TAG]"
+        operators:
+          - Takeno_hito
+          - cp20
+          - aorinngo
+          - Kentaro1043
+          - renkon
+          - kitsne
+          - SyntaxError
+          - akimo
+
+      - name: portfolio
+        templateRef: deploy-images
+        argsPrefix:
+          - stable
+          - portfolio/backend/deployment.yaml=ghcr.io/traptitech/traportfolio
+        allowArgs: true
+        argsSyntax: "[TAG]"
+        operators:
+          - Takeno_hito
+          - cp20
+          - aorinngo
+          - Kentaro1043
+          - renkon
+          - H1rono_K
+
+      - name: portfolio-ui
+        templateRef: deploy-images
+        argsPrefix:
+          - stable
+          - portfolio/frontend/deployment.yaml=ghcr.io/traptitech/traportfolio-ui
+        allowArgs: true
+        argsSyntax: "[TAG]"
+        operators:
+          - Takeno_hito
+          - cp20
+          - aorinngo
+          - Kentaro1043
+          - renkon
+          - Futadaruma
+
+      - name: portfolio-dashboard
+        templateRef: deploy-images
+        argsPrefix:
+          - stable
+          - portfolio/dashboard/deployment.yaml=ghcr.io/traptitech/traportfolio-dashboard
+        allowArgs: true
+        argsSyntax: "[TAG]"
+        operators:
+          - Takeno_hito
+          - cp20
+          - aorinngo
+          - Kentaro1043
+          - renkon
+          - Futadaruma
+
+      - name: collection
+        templateRef: deploy-images
+        argsPrefix:
+          - stable
+          - trap-collection/backend-deployment.yaml=ghcr.io/traptitech/trap-collection-server
+        allowArgs: true
+        argsSyntax: "[TAG]"
+        operators:
+          - Takeno_hito
+          - cp20
+          - aorinngo
+          - Kentaro1043
+          - renkon
+          - masky5859
+
+      - name: collection-admin
+        templateRef: deploy-images
+        argsPrefix:
+          - stable
+          - trap-collection/frontend-deployment.yaml=ghcr.io/traptitech/trap-collection-admin
+        allowArgs: true
+        argsSyntax: "[TAG]"
+        operators:
+          - Takeno_hito
+          - cp20
+          - aorinngo
+          - Kentaro1043
+          - renkon
+          - yukikurage
+
+      - name: portal
+        templateRef: deploy-images
+        argsPrefix:
+          - latest
+          - portal/backend/deployment.yaml=ghcr.io/traptitech/portal
+        operators:
+          - Takeno_hito
+          - cp20
+          - aorinngo
+          - Kentaro1043
+          - renkon
+          - Pugma
+
+      - name: portal-ui
+        templateRef: deploy-images
+        argsPrefix:
+          - stable
+          - portal/frontend/deployment.yaml=ghcr.io/traptitech/portal-ui
+        allowArgs: true
+        argsSyntax: "[TAG]"
+        operators:
+          - Takeno_hito
+          - cp20
+          - aorinngo
+          - Kentaro1043
+          - renkon
+          - zer0-star
+
+      - name: portal-pipeline
+        templateRef: deploy-images
+        argsPrefix:
+          - latest
+          - portal/pipeline/deployment.yaml=ghcr.io/traptitech/pipeline
+        operators:
+          - Takeno_hito
+          - cp20
+          - aorinngo
+          - Kentaro1043
+          - renkon
+          - Pugma
+
+      - name: emoine
+        templateRef: deploy-images
+        argsPrefix:
+          - latest
+          - emoine/deployment.yaml=ghcr.io/traptitech/emoine
+        operators:
+          - Takeno_hito
+          - cp20
+          - aorinngo
+          - Kentaro1043
+          - renkon
+
+      - name: jomon
+        templateRef: deploy-images
+        argsPrefix:
+          - latest
+          - jomon/deployment.yaml=ghcr.io/traptitech/jomon
+        operators:
+          - Takeno_hito
+          - cp20
+          - aorinngo
+          - Kentaro1043
+          - renkon
+          - H1rono_K
+
+      - name: traq-widget
+        templateRef: deploy-images
+        argsPrefix:
+          - stable
+          - traq/widget/deployment.yaml=ghcr.io/traptitech/traq-widget
+        allowArgs: true
+        argsSyntax: "[TAG]"
+        operators:
+          - Takeno_hito
+          - cp20
+          - aorinngo
+          - Kentaro1043
+          - renkon
+          - uni_kakurenbo
+
+      - name: traq-system-bot
+        templateRef: deploy-images
+        argsPrefix:
+          - stable
+          - traq/system-bot/deployment.yaml=ghcr.io/traptitech/traq-system-bot
+        allowArgs: true
+        argsSyntax: "[TAG]"
+        operators:
+          - Takeno_hito
+          - cp20
+          - aorinngo
+          - Kentaro1043
+          - renkon
+          - ramdos
+
+      - name: poll-client
+        templateRef: deploy-images
+        argsPrefix:
+          - stable
+          - poll/client/deployment.yaml=ghcr.io/traptitech/real-time-poll-client
+        allowArgs: true
+        argsSyntax: "[TAG]"
+        operators:
+          - Takeno_hito
+          - cp20
+          - aorinngo
+          - Kentaro1043
+          - renkon
+
+      - name: poll-server
+        templateRef: deploy-images
+        argsPrefix:
+          - stable
+          - poll/server/deployment.yaml=ghcr.io/traptitech/real-time-poll-server
+        allowArgs: true
+        argsSyntax: "[TAG]"
+        operators:
+          - Takeno_hito
+          - cp20
+          - aorinngo
+          - Kentaro1043
+          - renkon
+
+      - name: bot-gpt
+        templateRef: deploy-images
+        argsPrefix:
+          - main
+          - bot-gpt/deployment.yaml=ghcr.io/traptitech/bot_gpt
+        operators:
+          - Takeno_hito
+          - cp20
+          - aorinngo
+          - Kentaro1043
+          - renkon
+
+      - name: ns
+        templateRef: deploy-ns
+        allowArgs: true
+        argsSyntax: "[TAG]"
+        operators:
+          - Takeno_hito
+          - cp20
+          - aorinngo
+          - Kentaro1043
+          - renkon
+          - pirosiki
+
+      - name: codimd
+        templateRef: deploy-images
+        argsPrefix:
+          - versioned
+          - codimd/deployment.yaml=ghcr.io/traptitech/codimd
+        allowArgs: true
+        argsSyntax: "[TAG]"
+        operators:
+          - Takeno_hito
+          - cp20
+          - aorinngo
+          - Kentaro1043
+          - renkon
+          - yasako
+          - y_33550336
+
+      - name: crowi
+        templateRef: deploy-images
+        argsPrefix:
+          - crowi
+          - crowi/deployment.yaml=ghcr.io/traptitech/crowi
+        allowArgs: true
+        argsSyntax: "[TAG]"
+        operators:
+          - Takeno_hito
+          - cp20
+          - aorinngo
+          - Kentaro1043
+          - renkon
+
+      - name: dev-ops-bot
+        templateRef: deploy-images
+        argsPrefix:
+          - stable
+          - dev-ops-bot/deployment.yaml=ghcr.io/traptitech/dev-ops-bot
+        allowArgs: true
+        argsSyntax: "[TAG]"
+        operators:
+          - Takeno_hito
+          - cp20
+          - aorinngo
+          - Kentaro1043
+          - renkon
+
+      - name: sakura-dev-ops-bot
+        templateRef: deploy-images
+        argsPrefix:
+          - stable
+          - sakura-dev-ops-bot/deployment-patch.yaml=ghcr.io/traptitech/sakura-dev-ops-bot
+        allowArgs: true
+        argsSyntax: "[TAG]"
+        operators:
+          - Takeno_hito
+          - cp20
+          - aorinngo
+          - Kentaro1043
+          - renkon
 
   - name: ssh-test
     description: "SSH command execution test"
