@@ -544,6 +544,7 @@ commands:
           - Kentaro1043
           - renkon
           - howard127
+          - uni_kakurenbo
       - name: portal
         templateRef: kubectl
         argsPrefix:
