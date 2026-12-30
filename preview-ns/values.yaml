@@ -29,7 +29,7 @@ backend:
 staging:
   enabled: true
   # renovate:image-full
-  image: "ghcr.io/traptitech/ns-dashboard:main@sha256:a4331847e359aa5ff50477418d49c7caeb4d856d63635eb6a5a47a8d61f8fd4c"
+  image: "ghcr.io/traptitech/ns-dashboard:main@sha256:7d54da83d7c0aa41573267bf6be56d99a393eb4253785ba3af9fe27df9d27c66"
 
 otherParameters:
   port: 80
