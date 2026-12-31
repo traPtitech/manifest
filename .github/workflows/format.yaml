@@ -18,7 +18,7 @@ jobs:
         uses: jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d # v5.7.1
         with:
           # renovate:general datasource=github-releases depName=jdx/mise
-          version: "v2026.12.20"
+          version: "v2026.12.21"
           install_args: node prettier
 
       - name: Check formatting
