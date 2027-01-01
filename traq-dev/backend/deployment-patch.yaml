@@ -11,7 +11,7 @@ spec:
         kubernetes.io/hostname: eee101.tokyotech.org
       containers:
         - name: traq-backend
-          image: ghcr.io/traptitech/traq:master@sha256:a66d2baffb78db8a03962b71ccb2337ce83fa16582a48efd364675215415090e
+          image: ghcr.io/traptitech/traq:master@sha256:c5449bb0b30bc031c15fd0e42280e89aea439239d238f4ba143e0e3d066970cb
           resources:
             requests:
               cpu: "20m"
