@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: jomon-dev-frontend
-          image: ghcr.io/traptitech/jomon-ui:main@sha256:2ba88601e8a8e4b7ccd5775f80e3e16ccb9a9345b0ddb641970034e10a32d4d4
+          image: ghcr.io/traptitech/jomon-ui:main@sha256:1285ebf97372c4f4c5b8c45f85c71338fa1c7a176d55954298b57746a7c722a5
           imagePullPolicy: Always
           ports:
             - containerPort: 8080
