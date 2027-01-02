@@ -11,3 +11,9 @@ resources:
 
 generators:
   - ./ksops.yaml
+
+patches:
+  - path: ../.common/dev-node/preferred.yaml
+    target:
+      kind: Deployment
+      name: jomon-dev-backend

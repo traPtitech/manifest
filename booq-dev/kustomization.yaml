@@ -2,3 +2,8 @@ resources:
   - backend
   - frontend
   - certificate
+
+patches:
+  - path: ../.common/dev-node/required.yaml
+    target:
+      kind: Deployment

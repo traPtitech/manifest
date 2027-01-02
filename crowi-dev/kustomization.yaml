@@ -17,3 +17,9 @@ generators:
 
 configurations:
   - kustomize-config.yaml
+
+patches:
+  - path: ../.common/dev-node/preferred.yaml
+    target:
+      kind: Deployment|StatefulSet
+      name: crowi|crowi-mongo

@@ -160,8 +160,6 @@ builder:
 
 controller:
   replicas: 1
-  nodeSelector:
-    kubernetes.io/hostname: eee101.tokyotech.org
   resources:
     requests:
       cpu: 50m
@@ -175,8 +173,6 @@ controller:
 
 dashboard:
   replicas: 1
-  nodeSelector:
-    kubernetes.io/hostname: eee101.tokyotech.org
   resources:
     requests:
       cpu: 10m
@@ -187,8 +183,6 @@ dashboard:
 
 gateway:
   replicas: 1
-  nodeSelector:
-    kubernetes.io/hostname: eee101.tokyotech.org
   resources:
     requests:
       cpu: 10m
@@ -199,8 +193,6 @@ gateway:
 
 giteaIntegration:
   enabled: true
-  nodeSelector:
-    kubernetes.io/hostname: eee101.tokyotech.org
   resources:
     requests:
       cpu: 10m
@@ -212,8 +204,6 @@ giteaIntegration:
 
 sablier:
   enabled: true
-  nodeSelector:
-    kubernetes.io/hostname: eee101.tokyotech.org
   resources:
     requests:
       cpu: 10m

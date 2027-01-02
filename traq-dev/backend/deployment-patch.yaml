@@ -7,8 +7,6 @@ spec:
     spec:
       # base の las 系ノードへの固定を打ち消す
       affinity: null
-      nodeSelector:
-        kubernetes.io/hostname: eee101.tokyotech.org
       containers:
         - name: traq-backend
           image: ghcr.io/traptitech/traq:master@sha256:530b46d18ce169dfc3ab5a5059892e72d0c82bfa2ed96b76c6d14c76ebdb9614

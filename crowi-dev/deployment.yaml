@@ -12,16 +12,6 @@ spec:
       labels:
         app: crowi
     spec:
-      affinity:
-        nodeAffinity:
-          preferredDuringSchedulingIgnoredDuringExecution:
-            - preference:
-                matchExpressions:
-                  - key: kubernetes.io/hostname
-                    operator: In
-                    values:
-                      - eee101.tokyotech.org
-              weight: 1
       containers:
         - name: crowi
           image: ghcr.io/traptitech/crowi:traP-1.7.9-24

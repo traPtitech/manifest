@@ -10,8 +10,6 @@ spec:
     spec:
       # base の las 系ノードへの固定を打ち消す
       affinity: null
-      nodeSelector:
-        kubernetes.io/hostname: eee101.tokyotech.org
       containers:
         - name: booq-ui
           image: ghcr.io/traptitech/booq-ui:latest@sha256:d3e9da936f0300842eb9ea30dbc105bb4d5e3e0c8a660bfeb303f9de38041dab

@@ -6,8 +6,6 @@ metadata:
 spec:
   template:
     spec:
-      nodeSelector:
-        kubernetes.io/hostname: eee101.tokyotech.org
       containers:
         - name: mariadb
           resources:

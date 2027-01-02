@@ -124,3 +124,10 @@ spec:
     - key: monitor-node
       value: "true"
       effect: NoSchedule
+---
+apiVersion: v1
+kind: Node
+metadata:
+  name: eee101.tokyotech.org
+  labels:
+    dev-node: "true"

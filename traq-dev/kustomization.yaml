@@ -6,3 +6,13 @@ resources:
   - certificate
   - system-bot
   - telemetry
+
+patches:
+  - path: ../.common/dev-node/required.yaml
+    target:
+      kind: Deployment
+      name: traq-backend|traq-widget|system-bot
+  - path: ../.common/dev-node/preferred.yaml
+    target:
+      kind: Deployment
+      name: traq-frontend

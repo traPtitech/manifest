@@ -6,17 +6,6 @@ spec:
   replicas: 1
   template:
     spec:
-      affinity:
-        nodeAffinity:
-          preferredDuringSchedulingIgnoredDuringExecution:
-            - preference:
-                matchExpressions:
-                  - key: kubernetes.io/hostname
-                    operator: In
-                    values:
-                      - eee101.tokyotech.org
-              weight: 1
-
       containers:
         - name: trap-collection-backend
           image: ghcr.io/traptitech/trap-collection-server:main@sha256:5a25739d26c65f898037a4170fffdf78e204803ed87baab8b3f092caa6ac4f8f

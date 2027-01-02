@@ -15,17 +15,6 @@ spec:
       labels:
         app.kubernetes.io/name: codimd
     spec:
-      affinity:
-        nodeAffinity:
-          preferredDuringSchedulingIgnoredDuringExecution:
-            - preference:
-                matchExpressions:
-                  - key: kubernetes.io/hostname
-                    operator: In
-                    values:
-                      - eee101.tokyotech.org
-              weight: 1
-
       containers:
         - name: codimd
           image: ghcr.io/traptitech/codimd:2.4.1-6@sha256:ef9d9dfe0ae600074364526a7370efae0b835f2fe467aa09c302d1eddac940b7

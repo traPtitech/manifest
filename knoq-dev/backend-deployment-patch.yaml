@@ -6,17 +6,6 @@ spec:
   replicas: 1
   template:
     spec:
-      affinity:
-        nodeAffinity:
-          preferredDuringSchedulingIgnoredDuringExecution:
-            - preference:
-                matchExpressions:
-                  - key: kubernetes.io/hostname
-                    operator: In
-                    values:
-                      - eee101.tokyotech.org
-              weight: 1
-
       containers:
         - name: knoq-backend
           image: ghcr.io/traptitech/knoq:main@sha256:695e2ba9c73feadc1a9157e77f04393afb72943f7b27eba74767d4722c1c63f6

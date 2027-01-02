@@ -3,3 +3,8 @@ resources:
   - frontend
   - ./certificate.yaml
   - ./ingress-route.yaml
+
+patches:
+  - path: ../.common/dev-node/required.yaml
+    target:
+      kind: Deployment

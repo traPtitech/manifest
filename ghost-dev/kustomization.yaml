@@ -20,3 +20,8 @@ configMapGenerator:
     files:
       - default.vcl=config/default.vcl
       - docker-entrypoint.sh=config/varnish-docker-entrypoint.sh
+
+patches:
+  - path: ../.common/dev-node/preferred.yaml
+    target:
+      kind: Deployment

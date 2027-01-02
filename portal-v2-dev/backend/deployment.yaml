@@ -16,8 +16,6 @@ spec:
       labels:
         app: portal-v2-dev-backend
     spec:
-      nodeSelector:
-        kubernetes.io/hostname: "eee101.tokyotech.org"
       containers:
         - env:
             - name: DB_DATABASE

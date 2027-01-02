@@ -3,3 +3,8 @@ resources:
   - frontend
   - dashboard
   - certificate
+
+patches:
+  - path: ../.common/dev-node/required.yaml
+    target:
+      kind: Deployment

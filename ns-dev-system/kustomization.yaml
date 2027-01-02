@@ -33,6 +33,10 @@ patches:
     target:
       kind: ClusterRoleBinding
       name: ns-controller
+  - path: ../.common/dev-node/required.yaml
+    target:
+      kind: Deployment|StatefulSet
+      name: ns-controller|ns-dashboard|ns-gateway|ns-gitea-integration|ns-sablier
 
 generators:
   - ksops.yaml

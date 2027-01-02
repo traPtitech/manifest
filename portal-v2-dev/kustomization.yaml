@@ -2,3 +2,8 @@ resources:
   - backend
   - ./certificate.yaml
   - ./ingress-route.yaml
+
+patches:
+  - path: ../.common/dev-node/required.yaml
+    target:
+      kind: Deployment
