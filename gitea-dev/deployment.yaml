@@ -1,0 +1,70 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: gitea
+  name: gitea
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: gitea
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app: gitea
+    spec:
+      containers:
+        - env:
+            - name: USER_GID
+              value: "1002"
+            - name: USER_UID
+              value: "996"
+          envFrom:
+            - secretRef:
+                name: gitea-secrets
+          image: ghcr.io/traptitech/gitea:28.3.0-2@sha256:10be32337d251161db309dcd6a280656d13d0270382d4e0ff16446bdd95f2b2e
+          name: gitea
+          ports:
+            - containerPort: 3000
+              protocol: TCP
+            - containerPort: 2222
+              hostPort: 2222
+              protocol: TCP
+          volumeMounts:
+            - name: storage
+              mountPath: /data
+            - name: config-template
+              mountPath: /etc/templates/app.ini
+              subPath: app.ini
+              readOnly: true
+            - name: config
+              mountPath: /data/gitea/conf
+            - name: timezone
+              mountPath: /etc/timezone
+              readOnly: true
+            - name: localtime
+              mountPath: /etc/localtime
+              readOnly: true
+      restartPolicy: Always
+      volumes:
+        - name: storage
+          persistentVolumeClaim:
+            claimName: gitea-storage
+        - name: config-template
+          configMap:
+            name: gitea-config
+        # Gitea は app.ini が存在しない場合のみテンプレートから生成する
+        - name: config
+          emptyDir:
+            medium: Memory
+        - name: timezone
+          hostPath:
+            path: /etc/timezone
+            type: File
+        - name: localtime
+          hostPath:
+            path: /etc/localtime
+            type: File
